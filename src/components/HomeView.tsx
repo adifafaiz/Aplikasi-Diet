@@ -131,7 +131,9 @@ export function HomeView({
             </span>
           </div>
           <span className="text-xs font-semibold text-[#5b6d62]">
-            Skor Gizi{' '}
+            {profile.weightKg}kg → <strong className="text-[#15221b]">{profile.targetWeightKg}kg</strong>
+            <span className="mx-1.5 text-[#cbd5cb]">·</span>
+            Skor{' '}
             <strong className={score >= 75 ? 'text-[#1f8a5b]' : 'text-[#e87a3e]'}>{score}</strong>
           </span>
         </div>

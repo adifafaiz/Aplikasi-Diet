@@ -10,6 +10,7 @@ export function loadState(): AppState {
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const defaults = createDefaultState();
     return {
+      onboardingCompleted: Boolean(parsed.onboardingCompleted),
       profile: { ...defaults.profile, ...(parsed.profile || {}) },
       meals: Array.isArray(parsed.meals) ? parsed.meals : defaults.meals,
       workouts: Array.isArray(parsed.workouts) ? parsed.workouts : defaults.workouts,

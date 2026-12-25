@@ -122,6 +122,7 @@ export interface ScanResult extends NutritionValues {
 }
 
 export interface AppState {
+  onboardingCompleted: boolean;
   profile: UserProfile;
   meals: MealEntry[];
   workouts: WorkoutItem[];
@@ -129,6 +130,19 @@ export interface AppState {
   healthLogs: HealthCheckLog[];
   waterByDate: DailyWater;
   chatMessages: ChatMessage[];
+}
+
+export interface PersonalizedPlan {
+  targets: NutritionTargets;
+  goalLabel: string;
+  weeklyPaceKg: number;
+  estimatedWeeks: number | null;
+  weightDiffKg: number;
+  summary: string;
+  guidance: Array<{ title: string; detail: string; emoji: string }>;
+  suggestedWorkouts: WorkoutItem[];
+  suggestedAlarms: AlarmItem[];
+  welcomeMessage: string;
 }
 
 export interface NutritionTargets extends NutritionValues {

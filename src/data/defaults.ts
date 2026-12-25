@@ -7,6 +7,7 @@ export function createDefaultState(): AppState {
   const twoDaysAgo = shiftDate(today, -2);
 
   return {
+    onboardingCompleted: false,
     profile: {
       name: 'Budi',
       gender: 'male',

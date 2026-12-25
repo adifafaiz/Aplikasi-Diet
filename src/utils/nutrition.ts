@@ -1,11 +1,15 @@
 import {
   ActivityLevel,
+  AlarmItem,
   MealEntry,
   NutritionAnalysis,
   NutritionTargets,
   NutritionValues,
+  PersonalizedPlan,
   UserProfile,
+  WorkoutItem,
 } from '../types';
+import { getTodayKey, shiftDate } from './date';
 
 const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
   sedentary: 1.2,
@@ -275,5 +279,206 @@ export function analyzeDailyNutrition(
     suggestions,
     totals,
     targets,
+  };
+}
+
+export function buildPersonalizedPlan(profile: UserProfile): PersonalizedPlan {
+  const recommendedWater = Math.max(1500, Math.min(3500, Math.round((profile.weightKg * 32) / 100) * 100));
+  const targets = calculateTargets({ ...profile, waterTargetMl: recommendedWater });
+  const weightDiffKg = Number((profile.targetWeightKg - profile.weightKg).toFixed(1));
+  const today = getTodayKey();
+  const tomorrow = shiftDate(today, 1);
+
+  let goalLabel = 'Menjaga Berat Badan';
+  let weeklyPaceKg = 0;
+  if (profile.goal === 'lose') {
+    goalLabel = 'Menurunkan Berat Badan';
+    weeklyPaceKg = 0.4;
+  } else if (profile.goal === 'gain') {
+    goalLabel = 'Menambah Berat & Massa Otot';
+    weeklyPaceKg = 0.3;
+  }
+
+  const estimatedWeeks =
+    weeklyPaceKg > 0 && Math.abs(weightDiffKg) >= 0.5
+      ? Math.max(1, Math.round(Math.abs(weightDiffKg) / weeklyPaceKg))
+      : null;
+
+  const summary =
+    profile.goal === 'lose'
+      ? `Fokus defisit kalori sehat (~${targets.tdee - targets.calories} kkal/hari) agar turun sekitar 0,4 kg per minggu tanpa kehilangan otot.`
+      : profile.goal === 'gain'
+      ? `Fokus surplus kalori terkendali (+${targets.calories - targets.tdee} kkal/hari) dengan protein tinggi untuk membangun massa otot.`
+      : `Fokus menjaga energi harian di kisaran ${targets.calories} kkal agar berat badan tetap ideal dan tubuh bugar.`;
+
+  const guidance: PersonalizedPlan['guidance'] = [
+    {
+      emoji: '🍽️',
+      title: `Pola Makan ${targets.calories} kkal / hari`,
+      detail: `Bagi menjadi Sarapan ~25%, Makan Siang ~35%, Makan Malam ~25%, dan Camilan sehat ~15%. Prioritaskan protein ${targets.protein}g & serat ${targets.fiber}g.`,
+    },
+    {
+      emoji: '💧',
+      title: `Target Air Putih ${targets.waterMl} ml`,
+      detail: `Setara sekitar ${Math.round(targets.waterMl / 250)} gelas per hari. Gunakan tombol +250ml di Beranda agar hidrasi selalu terpantau.`,
+    },
+    {
+      emoji: '📸',
+      title: 'Scan & Evaluasi AI Setiap Hari',
+      detail: 'Foto makananmu lewat tombol Scan kamera, lalu cek tab Tanya AI untuk tahu nutrisi apa yang berlebih atau kurang.',
+    },
+    {
+      emoji: '🩺',
+      title: 'Pantau Berat & Kesehatan Mingguan',
+      detail:
+        targets.bmi >= 25
+          ? `BMI kamu saat ini ${targets.bmi} (${targets.bmiLabel}). Timbang berat 1x/minggu di pagi hari dan rutin cek tensi.`
+          : targets.bmi < 18.5
+          ? `BMI kamu saat ini ${targets.bmi} (${targets.bmiLabel}). Pastikan asupan kalori & protein tidak terlewat setiap hari.`
+          : `BMI kamu sudah ideal (${targets.bmi}). Pertahankan ritme tidur 7–8 jam dan cek kesehatan berkala.`,
+    },
+  ];
+
+  const isLightOrSedentary =
+    profile.activityLevel === 'sedentary' || profile.activityLevel === 'light';
+
+  const suggestedWorkouts: WorkoutItem[] =
+    profile.goal === 'lose'
+      ? [
+          {
+            id: 'plan-w1',
+            date: today,
+            title: isLightOrSedentary ? 'Jalan Kaki Cepat' : 'Jogging Ringan',
+            type: isLightOrSedentary ? 'jalan' : 'kardio',
+            time: '06:30',
+            durationMin: isLightOrSedentary ? 30 : 25,
+            caloriesBurned: isLightOrSedentary ? 160 : 225,
+            completed: false,
+            notes: 'Rekomendasi awal sesuai target defisit kalorimu',
+          },
+          {
+            id: 'plan-w2',
+            date: tomorrow,
+            title: 'Latihan Kekuatan Rumah',
+            type: 'kekuatan',
+            time: '17:30',
+            durationMin: 20,
+            caloriesBurned: 145,
+            completed: false,
+            notes: 'Push-up, squat, plank 3 set agar otot tetap kencang',
+          },
+        ]
+      : profile.goal === 'gain'
+      ? [
+          {
+            id: 'plan-w1',
+            date: today,
+            title: 'Latihan Kekuatan & Otot',
+            type: 'kekuatan',
+            time: '17:00',
+            durationMin: 30,
+            caloriesBurned: 200,
+            completed: false,
+            notes: 'Fokus gerakan dasar: push-up, squat, lunge, plank',
+          },
+          {
+            id: 'plan-w2',
+            date: tomorrow,
+            title: 'Jalan Santai & Mobilitas',
+            type: 'fleksibilitas',
+            time: '07:00',
+            durationMin: 20,
+            caloriesBurned: 85,
+            completed: false,
+            notes: 'Membantu pemulihan otot & nafsu makan sehat',
+          },
+        ]
+      : [
+          {
+            id: 'plan-w1',
+            date: today,
+            title: 'Jalan Kaki & Peregangan',
+            type: 'jalan',
+            time: '06:45',
+            durationMin: 25,
+            caloriesBurned: 130,
+            completed: false,
+            notes: 'Menjaga kebugaran & kesehatan jantung harian',
+          },
+          {
+            id: 'plan-w2',
+            date: tomorrow,
+            title: 'Yoga & Fleksibilitas',
+            type: 'fleksibilitas',
+            time: '17:30',
+            durationMin: 25,
+            caloriesBurned: 95,
+            completed: false,
+            notes: 'Mengurangi pegal & meningkatkan kualitas tidur',
+          },
+        ];
+
+  const suggestedAlarms: AlarmItem[] = [
+    {
+      id: 'plan-a1',
+      time: profile.goal === 'gain' ? '16:50' : '06:20',
+      label:
+        profile.goal === 'gain'
+          ? 'Pemanasan & Latihan Otot'
+          : 'Olahraga Pagi & Pemanasan',
+      category: 'olahraga',
+      days: [1, 2, 3, 4, 5, 6],
+      enabled: true,
+      soundEnabled: true,
+    },
+    {
+      id: 'plan-a2',
+      time: '10:00',
+      label: `Minum Air Putih (target ${targets.waterMl}ml/hari)`,
+      category: 'air',
+      days: [0, 1, 2, 3, 4, 5, 6],
+      enabled: true,
+      soundEnabled: true,
+    },
+    {
+      id: 'plan-a3',
+      time: '18:30',
+      label:
+        profile.goal === 'lose'
+          ? 'Makan Malam Ringan & Cukup Serat'
+          : 'Makan Malam Bergizi & Protein',
+      category: 'makan',
+      days: [0, 1, 2, 3, 4, 5, 6],
+      enabled: true,
+      soundEnabled: true,
+    },
+    {
+      id: 'plan-a4',
+      time: '21:30',
+      label: 'Cek Kesehatan Ringan & Persiapan Tidur',
+      category: 'kesehatan',
+      days: [1, 3, 5],
+      enabled: true,
+      soundEnabled: true,
+    },
+  ];
+
+  const durationText = estimatedWeeks
+    ? `Estimasi menuju ${profile.targetWeightKg} kg: sekitar ${estimatedWeeks} minggu.`
+    : `Fokus utama kita adalah menjaga kesehatan & berat badan stabil di kisaran ${profile.weightKg} kg.`;
+
+  const welcomeMessage = `Halo ${profile.name}! Profil & rencanamu sudah siap.\n• BMI saat ini: ${targets.bmi} (${targets.bmiLabel})\n• Tujuan: ${goalLabel}\n• Target harian: ${targets.calories} kkal | Protein ${targets.protein}g | Karbo ${targets.carbs}g | Lemak ${targets.fat}g | Air ${targets.waterMl}ml\n• ${durationText}\n\nMulai catat makanan atau gunakan Scan Kamera, nanti saya bantu cek apakah ada yang berlebihan atau kurang!`;
+
+  return {
+    targets,
+    goalLabel,
+    weeklyPaceKg,
+    estimatedWeeks,
+    weightDiffKg,
+    summary,
+    guidance,
+    suggestedWorkouts,
+    suggestedAlarms,
+    welcomeMessage,
   };
 }

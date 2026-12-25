@@ -7,10 +7,17 @@ interface ProfileModalProps {
   profile: UserProfile;
   onSave: (profile: UserProfile) => void;
   onResetDemo: () => void;
+  onRestartOnboarding: () => void;
   onClose: () => void;
 }
 
-export function ProfileModal({ profile, onSave, onResetDemo, onClose }: ProfileModalProps) {
+export function ProfileModal({
+  profile,
+  onSave,
+  onResetDemo,
+  onRestartOnboarding,
+  onClose,
+}: ProfileModalProps) {
   const [form, setForm] = useState<UserProfile>(profile);
   const targets = calculateTargets(form);
 
@@ -83,7 +90,7 @@ export function ProfileModal({ profile, onSave, onResetDemo, onClose }: ProfileM
               ))}
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[11px] font-semibold text-[#5b6d62]">Umur</label>
                 <input
@@ -103,12 +110,25 @@ export function ProfileModal({ profile, onSave, onResetDemo, onClose }: ProfileM
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-[#5b6d62]">Berat (kg)</label>
+                <label className="text-[11px] font-semibold text-[#5b6d62]">Berat Saat Ini (kg)</label>
                 <input
                   type="number"
+                  step="0.5"
                   value={form.weightKg}
                   onChange={(e) => setForm({ ...form, weightKg: Number(e.target.value) || 60 })}
                   className="mt-1 w-full rounded-xl bg-[#f4f7f3] border border-[#e2e8e0] px-2.5 py-2 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-[#5b6d62]">Berat Target (kg)</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  value={form.targetWeightKg}
+                  onChange={(e) =>
+                    setForm({ ...form, targetWeightKg: Number(e.target.value) || 60 })
+                  }
+                  className="mt-1 w-full rounded-xl bg-[#fdf0e7] border border-[#f2ceb6] px-2.5 py-2 text-sm font-semibold text-[#9e471a] outline-none"
                 />
               </div>
             </div>
@@ -180,6 +200,16 @@ export function ProfileModal({ profile, onSave, onResetDemo, onClose }: ProfileM
               <em>Tambahkan ke layar utama</em>, atau Safari (iPhone) → Bagikan → <em>Add to Home Screen</em>.
             </p>
           </section>
+
+          <button
+            onClick={() => {
+              onRestartOnboarding();
+              onClose();
+            }}
+            className="w-full rounded-2xl bg-[#e6f4ec] text-[#166a45] py-2.5 text-xs font-bold flex items-center justify-center gap-1.5"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Ulangi Setup Awal (BB, Tinggi & Rencana)
+          </button>
 
           <button
             onClick={() => {

@@ -11,6 +11,7 @@ import {
 import { AIView } from './components/AIView';
 import { HomeView } from './components/HomeView';
 import { MealsView } from './components/MealsView';
+import { OnboardingView } from './components/OnboardingView';
 import { ProfileModal } from './components/ProfileModal';
 import { ScanModal } from './components/ScanModal';
 import { ScheduleView } from './components/ScheduleView';
@@ -22,12 +23,13 @@ import {
   HealthCheckLog,
   MealCategory,
   MealEntry,
+  PersonalizedPlan,
   TabId,
   UserProfile,
   WorkoutItem,
 } from './types';
 import { playAlarmChime, showBrowserNotification } from './utils/alarm';
-import { getCurrentTime, getTodayKey } from './utils/date';
+import { createId, getCurrentTime, getTodayKey } from './utils/date';
 import { analyzeDailyNutrition } from './utils/nutrition';
 import { loadState, saveState } from './utils/storage';
 
@@ -184,8 +186,54 @@ export default function App() {
   }
 
   function handleResetDemo() {
-    setState(createDefaultState());
+    setState({ ...createDefaultState(), onboardingCompleted: true });
     flashToast('Data contoh direset ke awal');
+  }
+
+  function handleRestartOnboarding() {
+    setState((prev) => ({ ...prev, onboardingCompleted: false }));
+  }
+
+  function handleCompleteOnboarding({
+    profile,
+    plan,
+    applyScheduleAndAlarms,
+    includeSampleMeals,
+  }: {
+    profile: UserProfile;
+    plan: PersonalizedPlan;
+    applyScheduleAndAlarms: boolean;
+    includeSampleMeals: boolean;
+  }) {
+    const defaults = createDefaultState();
+    const initialHealthLog: HealthCheckLog = {
+      id: createId('hc'),
+      date: todayKey,
+      time: getCurrentTime(),
+      weightKg: profile.weightKg,
+      notes: 'Pengukuran awal saat setup profil',
+    };
+
+    const welcomeMsg: ChatMessage = {
+      id: createId('msg'),
+      role: 'assistant',
+      text: plan.welcomeMessage,
+      timestamp: getCurrentTime(),
+      mode: 'lokal',
+    };
+
+    setState({
+      onboardingCompleted: true,
+      profile,
+      meals: includeSampleMeals ? defaults.meals : [],
+      workouts: applyScheduleAndAlarms ? plan.suggestedWorkouts : [],
+      alarms: applyScheduleAndAlarms ? plan.suggestedAlarms : [],
+      healthLogs: [initialHealthLog],
+      waterByDate: { [todayKey]: includeSampleMeals ? 500 : 0 },
+      chatMessages: [welcomeMsg],
+    });
+    setActiveTab('home');
+    flashToast(`Selamat datang, ${profile.name}! Rencana dietmu siap 🎉`);
   }
 
   function openScan(mealType?: MealCategory) {
@@ -199,6 +247,15 @@ export default function App() {
       else setScanMealType('malam');
     }
     setScanOpen(true);
+  }
+
+  if (!state.onboardingCompleted) {
+    return (
+      <OnboardingView
+        initialProfile={state.profile}
+        onComplete={handleCompleteOnboarding}
+      />
+    );
   }
 
   return (
@@ -358,6 +415,7 @@ export default function App() {
           profile={state.profile}
           onSave={handleSaveProfile}
           onResetDemo={handleResetDemo}
+          onRestartOnboarding={handleRestartOnboarding}
           onClose={() => setProfileOpen(false)}
         />
       )}
