@@ -109,16 +109,26 @@ export interface ChatMessage {
   mode?: 'lokal' | 'gemini';
 }
 
+export interface ScanFoodComponent extends NutritionValues {
+  id: string;
+  name: string;
+  grams: number;
+  selected: boolean;
+}
+
 export interface ScanResult extends NutritionValues {
   name: string;
   servingLabel: string;
   confidence: number;
+  isFood: boolean;
+  items: ScanFoodComponent[];
   summary: string;
   excesses: string[];
   deficiencies: string[];
   recommendation: string;
   emoji: string;
   mode: 'lokal' | 'gemini';
+  warning?: string;
 }
 
 export interface AppState {

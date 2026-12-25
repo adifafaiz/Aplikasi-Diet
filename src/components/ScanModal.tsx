@@ -1,40 +1,44 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Camera,
   Check,
   ImagePlus,
+  KeyRound,
   Loader2,
   RefreshCw,
+  Search,
   Sparkles,
   X,
 } from 'lucide-react';
 import { FOOD_DATABASE, MEAL_CATEGORY_META } from '../data/foods';
 import { MealCategory, MealEntry, ScanResult } from '../types';
-import { analyzeFoodPhotoWithGemini, buildSimulatedScanResult } from '../utils/ai';
+import {
+  analyzeFoodPhotoWithGemini,
+  buildFoodScanResultFromDb,
+  checkImageQuality,
+  createThumbnailDataUrl,
+  resizeUploadedImage,
+  sumComponents,
+} from '../utils/ai';
 import { createId, getCurrentTime } from '../utils/date';
 
 interface ScanModalProps {
   defaultMealType: MealCategory;
   selectedDate: string;
   geminiApiKey: string;
+  onSaveApiKey: (apiKey: string) => void;
   onClose: () => void;
   onSaveMeal: (entry: MealEntry) => void;
 }
 
-const DEMO_FOOD_IDS = [
-  'nasi-goreng',
-  'dada-ayam-bakar',
-  'gado-gado',
-  'soto-ayam',
-  'mie-goreng-instan',
-  'kopi-susu-gula-aren',
-];
+const PORTION_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 export function ScanModal({
   defaultMealType,
   selectedDate,
   geminiApiKey,
+  onSaveApiKey,
   onClose,
   onSaveMeal,
 }: ScanModalProps) {
@@ -44,48 +48,58 @@ export function ScanModal({
 
   const [cameraStatus, setCameraStatus] = useState<'loading' | 'active' | 'unavailable'>('loading');
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
+  const [photoWarning, setPhotoWarning] = useState<string | null>(null);
+  const [userHint, setUserHint] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [portion, setPortion] = useState(1);
   const [mealType, setMealType] = useState<MealCategory>(defaultMealType);
-  const [demoFoodId, setDemoFoodId] = useState('nasi-goreng');
 
-  useEffect(() => {
-    let mounted = true;
-    async function startCamera() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (mounted) setCameraStatus('unavailable');
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false,
-        });
-        if (!mounted) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play().catch(() => {});
-        }
-        setCameraStatus('active');
-      } catch {
-        if (mounted) setCameraStatus('unavailable');
-      }
+  // Manual search picker when no API key is connected
+  const [needsKeyChoice, setNeedsKeyChoice] = useState(false);
+  const [showKeyInput, setShowKeyInput] = useState(false);
+  const [keyDraft, setKeyDraft] = useState(geminiApiKey);
+  const [manualQuery, setManualQuery] = useState('');
+
+  const hasApiKey = Boolean(geminiApiKey.trim());
+
+  const filteredFoods = useMemo(() => {
+    const q = manualQuery.trim().toLowerCase();
+    if (!q) return FOOD_DATABASE.slice(0, 12);
+    return FOOD_DATABASE.filter(
+      (f) =>
+        f.name.toLowerCase().includes(q) ||
+        f.tags.some((t) => t.toLowerCase().includes(q)) ||
+        f.category.toLowerCase().includes(q)
+    );
+  }, [manualQuery]);
+
+  async function startCamera() {
+    setCameraStatus('loading');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraStatus('unavailable');
+      return;
     }
-
-    startCamera();
-    return () => {
-      mounted = false;
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => {});
       }
-    };
-  }, []);
+      setCameraStatus('active');
+    } catch {
+      setCameraStatus('unavailable');
+    }
+  }
 
   function stopCamera() {
     if (streamRef.current) {
@@ -94,111 +108,200 @@ export function ScanModal({
     }
   }
 
-  async function runAnalysis(dataUrl: string | null, selectedDemoId?: string) {
+  useEffect(() => {
+    void startCamera();
+    return () => stopCamera();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function inspectQuality(dataUrl: string) {
+    const q = await checkImageQuality(dataUrl);
+    if (q.isTooDark) {
+      setPhotoWarning('Foto terlihat agak gelap — hasil scan bisa kurang akurat. Coba dekatkan ke cahaya.');
+    } else if (q.isTooBright) {
+      setPhotoWarning('Foto terlalu terang/silau — hindari pantulan lampu langsung pada makanan.');
+    } else {
+      setPhotoWarning(null);
+    }
+  }
+
+  async function analyzeWithVision(dataUrl: string, activeKey?: string, customHint?: string) {
+    const keyToUse = (activeKey ?? geminiApiKey).trim();
+    if (!keyToUse) {
+      setNeedsKeyChoice(true);
+      return;
+    }
+
+    setNeedsKeyChoice(false);
     setAnalyzing(true);
     setErrorMsg(null);
     try {
-      if (dataUrl && geminiApiKey.trim()) {
-        const aiResult = await analyzeFoodPhotoWithGemini(dataUrl, geminiApiKey);
-        setResult(aiResult);
-      } else {
-        await new Promise((r) => setTimeout(r, 950));
-        setResult(buildSimulatedScanResult(selectedDemoId || demoFoodId));
-      }
+      const aiResult = await analyzeFoodPhotoWithGemini(
+        dataUrl,
+        keyToUse,
+        customHint ?? userHint
+      );
+      setResult(aiResult);
+      setPortion(1);
     } catch (err) {
       setErrorMsg(
         err instanceof Error
-          ? `${err.message} Menampilkan estimasi mode lokal agar tetap bisa dicoba.`
-          : 'Gagal menganalisis foto.'
+          ? err.message
+          : 'Gagal menghubungi AI Vision. Periksa koneksi internet atau API Key.'
       );
-      setResult(buildSimulatedScanResult(selectedDemoId || demoFoodId));
+      setNeedsKeyChoice(true);
     } finally {
       setAnalyzing(false);
     }
   }
 
-  function handleCaptureFromCamera() {
+  async function handleCaptureFromCamera() {
     const video = videoRef.current;
     if (!video || !video.videoWidth) {
-      void runAnalysis(null);
+      fileInputRef.current?.click();
       return;
     }
+
+    // Crop centered square region matching the viewfinder frame for cleaner AI detection
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const side = Math.min(vw, vh);
+    const sx = Math.round((vw - side) / 2);
+    const sy = Math.round((vh - side) / 2);
+
+    const outSize = Math.min(1080, side);
     const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 800 / video.videoWidth);
-    canvas.width = Math.round(video.videoWidth * scale);
-    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.width = outSize;
+    canvas.height = outSize;
     const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      setPhotoDataUrl(dataUrl);
-      stopCamera();
-      void runAnalysis(dataUrl);
+    if (!ctx) return;
+
+    ctx.drawImage(video, sx, sy, side, side, 0, 0, outSize, outSize);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+    setPhotoDataUrl(dataUrl);
+    stopCamera();
+    await inspectQuality(dataUrl);
+
+    if (hasApiKey) {
+      void analyzeWithVision(dataUrl);
+    } else {
+      setNeedsKeyChoice(true);
     }
   }
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = String(reader.result);
+    e.target.value = '';
+    try {
+      const dataUrl = await resizeUploadedImage(file, 1280);
       setPhotoDataUrl(dataUrl);
       stopCamera();
-      void runAnalysis(dataUrl);
-    };
-    reader.readAsDataURL(file);
+      await inspectQuality(dataUrl);
+
+      if (hasApiKey) {
+        void analyzeWithVision(dataUrl);
+      } else {
+        setNeedsKeyChoice(true);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal membaca foto.');
+    }
   }
 
-  function handleDemoScan(foodId: string) {
-    setDemoFoodId(foodId);
-    void runAnalysis(photoDataUrl, foodId);
+  function handleSaveInlineKey() {
+    const trimmed = keyDraft.trim();
+    if (!trimmed) return;
+    onSaveApiKey(trimmed);
+    setShowKeyInput(false);
+    setErrorMsg(null);
+    if (photoDataUrl) {
+      void analyzeWithVision(photoDataUrl, trimmed);
+    }
+  }
+
+  function handlePickManualFood(foodId: string) {
+    setResult(buildFoodScanResultFromDb(foodId));
+    setNeedsKeyChoice(false);
+    setErrorMsg(null);
+    setPortion(1);
+  }
+
+  function handleToggleComponent(compId: string) {
+    if (!result) return;
+    const updatedItems = result.items.map((it) =>
+      it.id === compId ? { ...it, selected: !it.selected } : it
+    );
+    const totals = sumComponents(updatedItems);
+    setResult({ ...result, items: updatedItems, ...totals });
   }
 
   function handleReset() {
     setResult(null);
     setPhotoDataUrl(null);
+    setPhotoWarning(null);
     setErrorMsg(null);
+    setNeedsKeyChoice(false);
+    setPortion(1);
+    setManualQuery('');
+    void startCamera();
   }
 
-  function handleSaveResult() {
-    if (!result) return;
+  async function handleSaveResult() {
+    if (!result || !result.isFood) return;
+    const scaledCalories = Math.round(result.calories * portion);
+    if (scaledCalories <= 0) return;
+
+    const thumb = photoDataUrl ? await createThumbnailDataUrl(photoDataUrl, 240) : undefined;
+    const selectedNames = result.items
+      .filter((i) => i.selected)
+      .map((i) => `${i.name} (${Math.round(i.grams * portion)}g)`)
+      .join(', ');
+
     onSaveMeal({
       id: createId('scan'),
       date: selectedDate,
       mealType,
       name: result.name,
-      servingLabel: result.servingLabel,
-      portion: 1,
+      servingLabel:
+        portion !== 1 ? `${portion}× ${result.servingLabel}` : result.servingLabel,
+      portion,
       time: getCurrentTime(),
       emoji: result.emoji,
       source: 'camera',
-      photoDataUrl: photoDataUrl && photoDataUrl.length < 220000 ? photoDataUrl : undefined,
-      aiNotes: result.recommendation,
-      calories: result.calories,
-      protein: result.protein,
-      carbs: result.carbs,
-      fat: result.fat,
-      fiber: result.fiber,
-      sugar: result.sugar,
-      sodium: result.sodium,
+      photoDataUrl: thumb && thumb.length < 180000 ? thumb : undefined,
+      aiNotes: selectedNames
+        ? `${result.recommendation} • Komponen: ${selectedNames}`
+        : result.recommendation,
+      calories: scaledCalories,
+      protein: Number((result.protein * portion).toFixed(1)),
+      carbs: Number((result.carbs * portion).toFixed(1)),
+      fat: Number((result.fat * portion).toFixed(1)),
+      fiber: Number((result.fiber * portion).toFixed(1)),
+      sugar: Number((result.sugar * portion).toFixed(1)),
+      sodium: Math.round(result.sodium * portion),
     });
     onClose();
   }
+
+  const displayedCalories = result ? Math.round(result.calories * portion) : 0;
+  const displayedProtein = result ? (result.protein * portion).toFixed(1) : '0';
+  const displayedCarbs = result ? (result.carbs * portion).toFixed(1) : '0';
+  const displayedFat = result ? (result.fat * portion).toFixed(1) : '0';
 
   return (
     <div className="fixed inset-0 z-50 bg-[#0d1611] text-white flex justify-center animate-fade-in">
       <div className="w-full max-w-[440px] h-[100dvh] flex flex-col">
         {/* Top bar */}
-        <div className="flex items-center justify-between px-4 py-3 safe-top bg-black/40">
-          <div>
+        <div className="flex items-center justify-between px-4 py-3 safe-top bg-black/45">
+          <div className="min-w-0">
             <h2 className="text-base font-extrabold flex items-center gap-1.5">
               <Camera className="w-4 h-4 text-[#5ce09e]" /> Scan Kalori Makanan
             </h2>
-            <p className="text-[11px] text-white/70">
-              {geminiApiKey.trim()
-                ? 'Mode AI Vision Gemini Aktif'
-                : 'Mode Lokal/Demo (bisa aktifkan Gemini API di Profil)'}
+            <p className="text-[11px] text-white/75 truncate">
+              {hasApiKey
+                ? 'AI Vision Gemini Aktif — deteksi piring otomatis'
+                : 'Belum pakai AI Vision — bisa pasang API key gratis'}
             </p>
           </div>
           <button
@@ -207,17 +310,411 @@ export function ScanModal({
               onClose();
             }}
             aria-label="Tutup kamera"
-            className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"
+            className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Camera / Preview / Result */}
-        {!result ? (
+        {/* Hidden file input */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={(e) => void handleFileChange(e)}
+          className="hidden"
+        />
+
+        {/* STAGE 1: Result Sheet */}
+        {result ? (
+          <div className="flex-1 overflow-y-auto bg-[#f4f7f3] text-[#15221b] rounded-t-3xl p-5 space-y-4 safe-bottom animate-slide-up">
+            {!result.isFood ? (
+              <div className="py-8 text-center space-y-3">
+                <div className="w-16 h-16 rounded-2xl bg-[#fdf0e7] text-[#c75e25] mx-auto flex items-center justify-center text-3xl">
+                  ❓
+                </div>
+                <h3 className="text-lg font-extrabold">Makanan Tidak Terdeteksi</h3>
+                <p className="text-xs text-[#5b6d62] leading-relaxed max-w-[290px] mx-auto">
+                  {result.summary} {result.warning}
+                </p>
+                <div className="flex gap-2 pt-3">
+                  <button
+                    onClick={handleReset}
+                    className="flex-1 rounded-2xl bg-[#1f8a5b] text-white py-3 text-sm font-bold flex items-center justify-center gap-1.5"
+                  >
+                    <RefreshCw className="w-4 h-4" /> Foto Ulang
+                  </button>
+                  <button
+                    onClick={() => {
+                      setResult(null);
+                      setNeedsKeyChoice(true);
+                    }}
+                    className="flex-1 rounded-2xl bg-white border border-[#e2e8e0] text-[#15221b] py-3 text-sm font-bold"
+                  >
+                    Pilih Manual
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {errorMsg && (
+                  <div className="rounded-2xl bg-[#fbeaea] border border-[#f2c6c6] p-3 text-xs text-[#8d2424] flex gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+
+                {result.warning && (
+                  <div className="rounded-2xl bg-[#fdf0e7] border border-[#f2ceb6] p-3 text-xs text-[#9e471a] flex gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{result.warning}</span>
+                  </div>
+                )}
+
+                {/* Title & Photo */}
+                <div className="flex items-start gap-3">
+                  {photoDataUrl ? (
+                    <img
+                      src={photoDataUrl}
+                      alt={result.name}
+                      className="w-16 h-16 rounded-2xl object-cover border border-[#e2e8e0] shrink-0"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-2xl bg-white border border-[#e2e8e0] flex items-center justify-center text-3xl shrink-0">
+                      {result.emoji}
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] text-[#166a45] px-2 py-0.5 text-[10px] font-bold">
+                      <Sparkles className="w-3 h-3" />
+                      {result.mode === 'gemini'
+                        ? `Gemini Vision · Keyakinan ${result.confidence}%`
+                        : 'Database Makanan Indonesia'}
+                    </span>
+                    <input
+                      value={result.name}
+                      onChange={(e) => setResult({ ...result, name: e.target.value })}
+                      className="mt-1 w-full bg-transparent text-lg font-extrabold text-[#15221b] outline-none border-b border-transparent focus:border-[#1f8a5b]"
+                    />
+                    <p className="text-xs text-[#5b6d62]">{result.servingLabel}</p>
+                  </div>
+                </div>
+
+                {/* Totals */}
+                <div className="grid grid-cols-4 gap-2">
+                  <div className="rounded-2xl p-2.5 text-center bg-[#1f8a5b] text-white">
+                    <p className="text-[10px] font-semibold text-white/80">Kalori</p>
+                    <p className="text-base font-extrabold">{displayedCalories}</p>
+                    <p className="text-[10px] text-white/75">kkal</p>
+                  </div>
+                  <div className="rounded-2xl p-2.5 text-center bg-white border border-[#e2e8e0]">
+                    <p className="text-[10px] font-semibold text-[#5b6d62]">Protein</p>
+                    <p className="text-base font-extrabold">{displayedProtein}</p>
+                    <p className="text-[10px] text-[#7c8c82]">g</p>
+                  </div>
+                  <div className="rounded-2xl p-2.5 text-center bg-white border border-[#e2e8e0]">
+                    <p className="text-[10px] font-semibold text-[#5b6d62]">Karbo</p>
+                    <p className="text-base font-extrabold">{displayedCarbs}</p>
+                    <p className="text-[10px] text-[#7c8c82]">g</p>
+                  </div>
+                  <div className="rounded-2xl p-2.5 text-center bg-white border border-[#e2e8e0]">
+                    <p className="text-[10px] font-semibold text-[#5b6d62]">Lemak</p>
+                    <p className="text-base font-extrabold">{displayedFat}</p>
+                    <p className="text-[10px] text-[#7c8c82]">g</p>
+                  </div>
+                </div>
+
+                {/* Portion multiplier */}
+                <div className="rounded-2xl bg-white border border-[#e2e8e0] p-3 space-y-2">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="font-bold text-[#3b5144]">Sesuaikan Porsi Aktual</span>
+                    <span className="font-extrabold text-[#1f8a5b]">{portion}×</span>
+                  </div>
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {PORTION_OPTIONS.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setPortion(opt)}
+                        className={`rounded-xl py-1.5 text-[11px] font-bold transition ${
+                          portion === opt
+                            ? 'bg-[#1f8a5b] text-white'
+                            : 'bg-[#f4f7f3] text-[#5b6d62]'
+                        }`}
+                      >
+                        {opt}×
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Per-component Breakdown */}
+                {result.items.length > 0 && (
+                  <div className="rounded-2xl bg-white border border-[#e2e8e0] p-3.5 space-y-2">
+                    <p className="text-xs font-bold text-[#15221b]">
+                      Rincian Isi Piring (centang yang dimakan)
+                    </p>
+                    <ul className="space-y-1.5">
+                      {result.items.map((comp) => (
+                        <li key={comp.id}>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleComponent(comp.id)}
+                            className={`w-full flex items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs border transition ${
+                              comp.selected
+                                ? 'bg-[#f4f9f5] border-[#cce3d4] text-[#15221b]'
+                                : 'bg-[#f6f7f6] border-transparent text-[#8c9d92] line-through'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 ${
+                                  comp.selected ? 'bg-[#1f8a5b] text-white' : 'bg-[#dce3dc]'
+                                }`}
+                              >
+                                {comp.selected && <Check className="w-3 h-3" />}
+                              </span>
+                              <span className="truncate font-semibold">
+                                {comp.name}{' '}
+                                <span className="font-normal text-[#5b6d62]">
+                                  ~{Math.round(comp.grams * portion)}g
+                                </span>
+                              </span>
+                            </span>
+                            <span className="font-bold shrink-0 ml-2">
+                              {Math.round(comp.calories * portion)} kkal
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Re-analyze with Hint (Gemini mode) */}
+                {photoDataUrl && hasApiKey && (
+                  <div className="rounded-2xl bg-white border border-[#e2e8e0] p-3 space-y-2">
+                    <p className="text-[11px] font-bold text-[#5b6d62]">
+                      Hasil kurang pas? Beri petunjuk lalu analisis ulang:
+                    </p>
+                    <div className="flex gap-2">
+                      <input
+                        value={userHint}
+                        onChange={(e) => setUserHint(e.target.value)}
+                        placeholder="Mis. ayam bakar dada tanpa kulit, nasi 1/2"
+                        className="flex-1 rounded-xl bg-[#f4f7f3] border border-[#e2e8e0] px-3 py-2 text-xs outline-none focus:border-[#1f8a5b]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void analyzeWithVision(photoDataUrl, geminiApiKey, userHint)}
+                        disabled={analyzing}
+                        className="rounded-xl bg-[#1f8a5b] text-white px-3 text-xs font-bold shrink-0"
+                      >
+                        Ulang
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* AI Evaluation */}
+                <div className="rounded-2xl bg-white border border-[#e2e8e0] p-3.5 space-y-2">
+                  <p className="text-xs font-bold text-[#166a45] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" /> Evaluasi Gizi
+                  </p>
+                  {result.excesses.map((ex, i) => (
+                    <p
+                      key={i}
+                      className="text-xs text-[#b5551e] bg-[#fdf0e7] rounded-xl px-2.5 py-1.5"
+                    >
+                      ↑ {ex}
+                    </p>
+                  ))}
+                  {result.deficiencies.map((df, i) => (
+                    <p
+                      key={i}
+                      className="text-xs text-[#1d6699] bg-[#e6f2fa] rounded-xl px-2.5 py-1.5"
+                    >
+                      ↓ {df}
+                    </p>
+                  ))}
+                  <p className="text-xs text-[#3b5144] leading-relaxed">
+                    <strong>Saran:</strong> {result.recommendation}
+                  </p>
+                </div>
+
+                {/* Meal slot */}
+                <div>
+                  <p className="text-xs font-bold text-[#5b6d62] mb-2">Simpan ke waktu makan:</p>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {(['sarapan', 'siang', 'malam', 'camilan'] as MealCategory[]).map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setMealType(cat)}
+                        className={`rounded-xl py-2 text-[11px] font-bold transition ${
+                          mealType === cat
+                            ? 'bg-[#1f8a5b] text-white'
+                            : 'bg-white border border-[#e2e8e0] text-[#5b6d62]'
+                        }`}
+                      >
+                        {MEAL_CATEGORY_META[cat].emoji}{' '}
+                        {MEAL_CATEGORY_META[cat].label.split(' ').pop()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="flex-1 rounded-2xl bg-white border border-[#e2e8e0] py-3 text-sm font-bold flex items-center justify-center gap-1.5"
+                  >
+                    <RefreshCw className="w-4 h-4" /> Foto Ulang
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveResult()}
+                    disabled={displayedCalories <= 0}
+                    className="flex-[2] rounded-2xl bg-[#1f8a5b] disabled:opacity-40 text-white py-3 text-sm font-bold flex items-center justify-center gap-1.5"
+                  >
+                    <Check className="w-4 h-4" /> Simpan ({displayedCalories} kkal)
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        ) : needsKeyChoice ? (
+          /* STAGE 2: Honest Choice Sheet (no API key or API failed) */
+          <div className="flex-1 overflow-y-auto bg-[#f4f7f3] text-[#15221b] rounded-t-3xl p-4 space-y-3.5 safe-bottom animate-slide-up">
+            {photoDataUrl && (
+              <div className="flex items-center gap-3 rounded-2xl bg-white border border-[#e2e8e0] p-2.5">
+                <img
+                  src={photoDataUrl}
+                  alt="Foto makanan"
+                  className="w-16 h-16 rounded-xl object-cover shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-extrabold text-[#15221b]">Foto berhasil diambil</p>
+                  <p className="text-[11px] text-[#5b6d62] leading-snug mt-0.5">
+                    {errorMsg
+                      ? 'AI Vision sedang gagal merespons. Coba ulang atau pilih makanan yang sesuai di bawah.'
+                      : 'Aktifkan Gemini AI Vision agar foto bisa dikenali otomatis & akurat — atau pilih makananmu di bawah.'}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {photoWarning && (
+              <div className="rounded-2xl bg-[#fdf0e7] border border-[#f2ceb6] p-2.5 text-[11px] text-[#9e471a] flex gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{photoWarning}</span>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div className="rounded-2xl bg-[#fbeaea] border border-[#f2c6c6] p-2.5 text-xs text-[#8d2424] flex gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            {/* Inline Gemini API Key Setup */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#e8f6ee] to-[#f4f9f5] border border-[#cce3d4] p-3.5 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-xs font-extrabold text-[#166a45] flex items-center gap-1.5">
+                    <KeyRound className="w-3.5 h-3.5" /> Aktifkan Scan AI Vision Otomatis
+                  </p>
+                  <p className="text-[11px] text-[#3b5144] mt-0.5 leading-snug">
+                    Tanpa API Key, browser tidak bisa menebak foto secara akurat. Masukkan Gemini API Key (bisa dibuat gratis di Google AI Studio).
+                  </p>
+                </div>
+              </div>
+              {!showKeyInput && !hasApiKey ? (
+                <button
+                  type="button"
+                  onClick={() => setShowKeyInput(true)}
+                  className="w-full rounded-xl bg-[#1f8a5b] text-white py-2 text-xs font-bold"
+                >
+                  Masukkan Gemini API Key
+                </button>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="password"
+                    value={keyDraft}
+                    onChange={(e) => setKeyDraft(e.target.value)}
+                    placeholder="Tempel API Key (AIza...)"
+                    className="flex-1 rounded-xl bg-white border border-[#cce3d4] px-3 py-2 text-xs outline-none focus:border-[#1f8a5b]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveInlineKey}
+                    disabled={!keyDraft.trim()}
+                    className="rounded-xl bg-[#1f8a5b] disabled:opacity-40 text-white px-3.5 text-xs font-bold shrink-0"
+                  >
+                    Scan
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Instant Searchable Indonesian Food Picker */}
+            <div className="space-y-2">
+              <p className="text-xs font-extrabold text-[#15221b]">
+                Atau pilih makanan yang sesuai fotomu:
+              </p>
+              <div className="relative">
+                <Search className="w-4 h-4 text-[#7c8c82] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  value={manualQuery}
+                  onChange={(e) => setManualQuery(e.target.value)}
+                  placeholder="Cari nasi, ayam bakar, telur, soto, apel..."
+                  className="w-full rounded-2xl bg-white border border-[#e2e8e0] pl-9 pr-3 py-2.5 text-xs outline-none focus:border-[#1f8a5b]"
+                />
+              </div>
+              <ul className="space-y-1.5 max-h-[240px] overflow-y-auto pr-0.5">
+                {filteredFoods.map((food) => (
+                  <li key={food.id}>
+                    <button
+                      type="button"
+                      onClick={() => handlePickManualFood(food.id)}
+                      className="w-full flex items-center justify-between rounded-2xl bg-white border border-[#e2e8e0] px-3 py-2.5 text-left active:scale-[0.99] transition"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span className="text-xl">{food.emoji}</span>
+                        <span className="min-w-0">
+                          <span className="block text-xs font-bold text-[#15221b] truncate">
+                            {food.name}
+                          </span>
+                          <span className="block text-[10px] text-[#5b6d62]">
+                            {food.servingLabel} · P {food.protein}g
+                          </span>
+                        </span>
+                      </span>
+                      <span className="text-xs font-extrabold text-[#1f8a5b] shrink-0 ml-2">
+                        {food.calories} kkal
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="w-full rounded-2xl bg-white border border-[#e2e8e0] py-2.5 text-xs font-bold flex items-center justify-center gap-1.5"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> Foto Ulang
+            </button>
+          </div>
+        ) : (
+          /* STAGE 0: Live Camera Viewfinder */
           <div className="flex-1 flex flex-col overflow-y-auto">
-            {/* Viewfinder */}
-            <div className="relative mx-4 mt-2 rounded-3xl overflow-hidden bg-[#17241c] aspect-[4/4.2] border border-white/10 flex items-center justify-center">
+            <div className="relative mx-4 mt-2 rounded-3xl overflow-hidden bg-[#17241c] aspect-square border border-white/10 flex items-center justify-center">
               {photoDataUrl ? (
                 <img
                   src={photoDataUrl}
@@ -243,13 +740,13 @@ export function ScanModal({
                       : 'Kamera langsung tidak tersedia'}
                   </p>
                   <p className="text-xs text-white/65 leading-relaxed">
-                    Kamu tetap bisa unggah/ambil foto dari tombol Galeri, atau pilih simulasi makanan di bawah.
+                    Tekan tombol <strong>Foto / Galeri</strong> di bawah untuk memotret atau memilih foto makanan dari HP.
                   </p>
                 </div>
               )}
 
               {/* Scan Frame */}
-              <div className="pointer-events-none absolute inset-7 rounded-2xl border-2 border-[#5ce09e]/70">
+              <div className="pointer-events-none absolute inset-6 rounded-2xl border border-[#5ce09e]/50">
                 <span className="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 border-[#5ce09e] rounded-tl-xl" />
                 <span className="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-4 border-r-4 border-[#5ce09e] rounded-tr-xl" />
                 <span className="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-4 border-l-4 border-[#5ce09e] rounded-bl-xl" />
@@ -260,55 +757,45 @@ export function ScanModal({
               </div>
 
               {analyzing && (
-                <div className="absolute inset-0 bg-black/55 flex flex-col items-center justify-center gap-2">
+                <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2 p-4 text-center">
                   <Loader2 className="w-8 h-8 animate-spin text-[#5ce09e]" />
-                  <p className="text-sm font-bold">AI sedang menghitung kalori...</p>
-                  <p className="text-xs text-white/75">Mendeteksi porsi & keseimbangan gizi</p>
+                  <p className="text-sm font-bold">AI Vision sedang memecah isi piring...</p>
+                  <p className="text-xs text-white/75">
+                    Menghitung berat, kalori & nutrisi per komponen
+                  </p>
                 </div>
               )}
             </div>
 
-            {/* Demo Quick Selector */}
-            {!geminiApiKey.trim() && (
-              <div className="px-4 mt-4">
-                <p className="text-[11px] font-semibold text-white/70 mb-2 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-[#5ce09e]" />
-                  Pilih Cepat Simulasi Scan (tanpa API key):
-                </p>
-                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                  {DEMO_FOOD_IDS.map((id) => {
-                    const food = FOOD_DATABASE.find((f) => f.id === id);
-                    if (!food) return null;
-                    return (
-                      <button
-                        key={id}
-                        onClick={() => handleDemoScan(id)}
-                        disabled={analyzing}
-                        className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold border transition ${
-                          demoFoodId === id
-                            ? 'bg-[#1f8a5b] border-[#5ce09e] text-white'
-                            : 'bg-white/10 border-white/15 text-white/85'
-                        }`}
-                      >
-                        {food.emoji} {food.name.split(' ').slice(0, 2).join(' ')}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Capture Controls */}
-            <div className="mt-auto px-5 py-5 safe-bottom flex items-center justify-between gap-4">
+            {/* Optional Hint before capture */}
+            <div className="px-4 mt-3 space-y-2">
+              <p className="text-[11px] text-white/70">
+                Tips akurat: arahkan makanan ke tengah kotak dengan cahaya cukup terang.
+              </p>
               <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={handleFileChange}
-                className="hidden"
+                value={userHint}
+                onChange={(e) => setUserHint(e.target.value)}
+                placeholder="Catatan opsional (mis. nasi 1/2, ayam bakar dada)"
+                className="w-full rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-xs text-white placeholder:text-white/45 outline-none focus:border-[#5ce09e]"
               />
+              {!hasApiKey && (
+                <div className="rounded-2xl bg-[#1a2e23] border border-[#2f5b43] px-3 py-2 text-[11px] text-[#bfead2] flex items-center justify-between gap-2">
+                  <span>Mode tanpa API Key: foto akan dibantu pilih manual (tidak asal tebak).</span>
+                  <button
+                    type="button"
+                    onClick={() => setNeedsKeyChoice(true)}
+                    className="shrink-0 font-bold text-[#5ce09e] underline"
+                  >
+                    Isi Key
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Controls */}
+            <div className="mt-auto px-5 py-5 safe-bottom flex items-center justify-between gap-4">
               <button
+                type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="flex flex-col items-center gap-1 text-[11px] text-white/85"
               >
@@ -319,7 +806,8 @@ export function ScanModal({
               </button>
 
               <button
-                onClick={handleCaptureFromCamera}
+                type="button"
+                onClick={() => void handleCaptureFromCamera()}
                 disabled={analyzing}
                 aria-label="Ambil foto dan scan"
                 className="w-20 h-20 rounded-full bg-white p-1.5 shadow-lg active:scale-95 transition disabled:opacity-60"
@@ -330,157 +818,14 @@ export function ScanModal({
               </button>
 
               <button
-                onClick={() => void runAnalysis(photoDataUrl)}
-                disabled={analyzing}
+                type="button"
+                onClick={() => setNeedsKeyChoice(true)}
                 className="flex flex-col items-center gap-1 text-[11px] text-white/85"
               >
                 <span className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 text-[#5ce09e]" />
+                  <Search className="w-5 h-5 text-[#5ce09e]" />
                 </span>
-                Tes Scan
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* Result Sheet */
-          <div className="flex-1 overflow-y-auto bg-[#f4f7f3] text-[#15221b] rounded-t-3xl p-5 space-y-4 safe-bottom animate-slide-up">
-            {errorMsg && (
-              <div className="rounded-2xl bg-[#fdf0e7] border border-[#f2ceb6] p-3 text-xs text-[#9e471a] flex gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            <div className="flex items-start gap-3">
-              {photoDataUrl ? (
-                <img
-                  src={photoDataUrl}
-                  alt={result.name}
-                  className="w-16 h-16 rounded-2xl object-cover border border-[#e2e8e0] shrink-0"
-                />
-              ) : (
-                <div className="w-16 h-16 rounded-2xl bg-white border border-[#e2e8e0] flex items-center justify-center text-3xl shrink-0">
-                  {result.emoji}
-                </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] text-[#166a45] px-2 py-0.5 text-[10px] font-bold">
-                  <Sparkles className="w-3 h-3" />
-                  {result.mode === 'gemini' ? 'Gemini Vision' : 'Simulasi Lokal'} · Akurasi {result.confidence}%
-                </span>
-                <input
-                  value={result.name}
-                  onChange={(e) => setResult({ ...result, name: e.target.value })}
-                  className="mt-1 w-full bg-transparent text-lg font-extrabold text-[#15221b] outline-none border-b border-transparent focus:border-[#1f8a5b]"
-                />
-                <p className="text-xs text-[#5b6d62]">{result.servingLabel}</p>
-              </div>
-            </div>
-
-            {/* Editable Calories & Macros */}
-            <div className="grid grid-cols-4 gap-2">
-              {(
-                [
-                  { key: 'calories', label: 'Kalori', unit: 'kkal', bg: 'bg-[#1f8a5b] text-white' },
-                  { key: 'protein', label: 'Protein', unit: 'g', bg: 'bg-white border border-[#e2e8e0]' },
-                  { key: 'carbs', label: 'Karbo', unit: 'g', bg: 'bg-white border border-[#e2e8e0]' },
-                  { key: 'fat', label: 'Lemak', unit: 'g', bg: 'bg-white border border-[#e2e8e0]' },
-                ] as const
-              ).map((item) => (
-                <div key={item.key} className={`rounded-2xl p-2.5 text-center ${item.bg}`}>
-                  <p className={`text-[10px] font-semibold ${item.key === 'calories' ? 'text-white/80' : 'text-[#5b6d62]'}`}>
-                    {item.label}
-                  </p>
-                  <input
-                    type="number"
-                    value={result[item.key]}
-                    onChange={(e) =>
-                      setResult({ ...result, [item.key]: Math.max(0, Number(e.target.value) || 0) })
-                    }
-                    className="w-full text-center bg-transparent text-base font-extrabold outline-none"
-                  />
-                  <p className={`text-[10px] ${item.key === 'calories' ? 'text-white/75' : 'text-[#7c8c82]'}`}>
-                    {item.unit}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded-xl bg-white border border-[#e2e8e0] py-2">
-                <span className="text-[#5b6d62]">Serat</span>
-                <p className="font-bold">{result.fiber}g</p>
-              </div>
-              <div className="rounded-xl bg-white border border-[#e2e8e0] py-2">
-                <span className="text-[#5b6d62]">Gula</span>
-                <p className="font-bold">{result.sugar}g</p>
-              </div>
-              <div className="rounded-xl bg-white border border-[#e2e8e0] py-2">
-                <span className="text-[#5b6d62]">Natrium</span>
-                <p className="font-bold">{result.sodium}mg</p>
-              </div>
-            </div>
-
-            {/* AI Feedback */}
-            <div className="rounded-2xl bg-white border border-[#e2e8e0] p-3.5 space-y-2.5">
-              <p className="text-xs font-bold text-[#166a45] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> Evaluasi AI
-              </p>
-              {result.excesses.length > 0 && (
-                <div className="space-y-1">
-                  {result.excesses.map((ex, i) => (
-                    <p key={i} className="text-xs text-[#b5551e] bg-[#fdf0e7] rounded-xl px-2.5 py-1.5">
-                      ↑ {ex}
-                    </p>
-                  ))}
-                </div>
-              )}
-              {result.deficiencies.length > 0 && (
-                <div className="space-y-1">
-                  {result.deficiencies.map((df, i) => (
-                    <p key={i} className="text-xs text-[#1d6699] bg-[#e6f2fa] rounded-xl px-2.5 py-1.5">
-                      ↓ {df}
-                    </p>
-                  ))}
-                </div>
-              )}
-              <p className="text-xs text-[#3b5144] leading-relaxed">
-                <strong>Saran:</strong> {result.recommendation}
-              </p>
-            </div>
-
-            {/* Meal slot selector */}
-            <div>
-              <p className="text-xs font-bold text-[#5b6d62] mb-2">Simpan ke waktu makan:</p>
-              <div className="grid grid-cols-4 gap-1.5">
-                {(['sarapan', 'siang', 'malam', 'camilan'] as MealCategory[]).map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setMealType(cat)}
-                    className={`rounded-xl py-2 text-[11px] font-bold transition ${
-                      mealType === cat
-                        ? 'bg-[#1f8a5b] text-white'
-                        : 'bg-white border border-[#e2e8e0] text-[#5b6d62]'
-                    }`}
-                  >
-                    {MEAL_CATEGORY_META[cat].emoji} {MEAL_CATEGORY_META[cat].label.split(' ').pop()}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                onClick={handleReset}
-                className="flex-1 rounded-2xl bg-white border border-[#e2e8e0] py-3 text-sm font-bold flex items-center justify-center gap-1.5"
-              >
-                <RefreshCw className="w-4 h-4" /> Ulang
-              </button>
-              <button
-                onClick={handleSaveResult}
-                className="flex-[2] rounded-2xl bg-[#1f8a5b] text-white py-3 text-sm font-bold flex items-center justify-center gap-1.5"
-              >
-                <Check className="w-4 h-4" /> Simpan ke Catatan
+                Pilih Menu
               </button>
             </div>
           </div>

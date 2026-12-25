@@ -404,6 +404,12 @@ export default function App() {
           defaultMealType={scanMealType}
           selectedDate={selectedDate}
           geminiApiKey={state.profile.geminiApiKey}
+          onSaveApiKey={(apiKey) =>
+            setState((prev) => ({
+              ...prev,
+              profile: { ...prev.profile, geminiApiKey: apiKey },
+            }))
+          }
           onClose={() => setScanOpen(false)}
           onSaveMeal={handleAddMeal}
         />
