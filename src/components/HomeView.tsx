@@ -2,7 +2,6 @@ import {
   Bell,
   Camera,
   ChevronRight,
-  Download,
   Droplets,
   Flame,
   Minus,
@@ -28,8 +27,6 @@ interface HomeViewProps {
   onOpenScan: () => void;
   onOpenProfile: () => void;
   onToggleWorkout: (id: string) => void;
-  isInstalled: boolean;
-  onOpenInstall: () => void;
 }
 
 export function HomeView({
@@ -45,8 +42,6 @@ export function HomeView({
   onOpenScan,
   onOpenProfile,
   onToggleWorkout,
-  isInstalled,
-  onOpenInstall,
 }: HomeViewProps) {
   const { totals, targets, score, excesses, deficiencies, headline } = analysis;
   const effectiveTarget = targets.calories + Math.round(burnedCalories * 0.5);
@@ -404,31 +399,6 @@ export function HomeView({
           </div>
           <ChevronRight className="w-5 h-5 text-[#9B8689] shrink-0" />
         </section>
-
-        {!isInstalled && (
-          <button
-            type="button"
-            onClick={onOpenInstall}
-            className="w-full rounded-3xl bg-gradient-to-r from-[#341619] via-[#261618] to-[#30220E] border border-[#F0B429]/50 p-4 shadow-sm flex items-center justify-between gap-3 text-left active:scale-[0.99] transition"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <img
-                src="./icon-192.png"
-                alt="Iron Healty"
-                className="w-11 h-11 rounded-2xl border border-[#F0B429]/50 shrink-0"
-              />
-              <div className="min-w-0">
-                <p className="text-sm font-extrabold text-[#F0B429]">Download Aplikasi</p>
-                <p className="text-xs text-[#C0ABAE] truncate">
-                  Pasang Iron Healty di layar utama HP
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 rounded-xl bg-[#F0B429] text-[#1A0D0E] px-3 py-2 text-xs font-extrabold flex items-center gap-1">
-              <Download className="w-3.5 h-3.5" /> Install
-            </span>
-          </button>
-        )}
       </div>
     </div>
   );
