@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f4f7f3;
-  --surface: #ffffff;
-  --surface-muted: #edf2ec;
-  --line: #e2e8e0;
-  --text: #15221b;
-  --text-muted: #5b6d62;
-  --primary: #1f8a5b;
-  --primary-dark: #166a45;
-  --primary-soft: #e6f4ec;
-  --accent: #e87a3e;
-  --accent-soft: #fdf0e7;
-  --water: #2584c4;
-  --water-soft: #e6f2fa;
-  --danger: #d14343;
-  --danger-soft: #fbeaea;
+  --bg: #120c0d;
+  --surface: #1e1416;
+  --surface-muted: #281b1e;
+  --line: #3a2529;
+  --text: #f7f1e8;
+  --text-muted: #bda8ab;
+  --primary: #c81d25;
+  --primary-dark: #8f1119;
+  --primary-soft: #341619;
+  --gold: #f0b429;
+  --gold-soft: #30220e;
+  --arc: #22d3ee;
+  --arc-soft: #102833;
+  --danger: #ff4d5a;
+  --danger-soft: #381418;
 }
 
 * {
@@ -33,9 +33,13 @@ body,
 
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #e4ebe2;
-  background-image: radial-gradient(circle at 20% 0%, #eef5ec 0%, #e1e9df 60%, #d8e2d6 100%);
+  background-color: #0b0708;
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(200, 29, 37, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 85% 15%, rgba(240, 180, 41, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 50% 100%, rgba(34, 211, 238, 0.08) 0%, #090607 65%);
   color: var(--text);
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -46,14 +50,17 @@ body {
 }
 
 .app-shell {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 90% -2%, rgba(200, 29, 37, 0.2) 0%, transparent 38%),
+    radial-gradient(circle at 10% 4%, rgba(240, 180, 41, 0.1) 0%, transparent 32%);
   max-width: 440px;
   min-height: 100dvh;
   margin: 0 auto;
   position: relative;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 20px 60px rgba(21, 34, 27, 0.14);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(240, 180, 41, 0.14);
 }
 
 @media (min-width: 521px) {
@@ -112,13 +119,13 @@ body {
 
 @keyframes pulseRing {
   0% {
-    box-shadow: 0 0 0 0 rgba(31, 138, 91, 0.35);
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.5), 0 0 16px rgba(200, 29, 37, 0.55);
   }
   70% {
-    box-shadow: 0 0 0 12px rgba(31, 138, 91, 0);
+    box-shadow: 0 0 0 12px rgba(34, 211, 238, 0), 0 0 22px rgba(240, 180, 41, 0.35);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(31, 138, 91, 0);
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0), 0 0 16px rgba(200, 29, 37, 0.55);
   }
 }
 
@@ -139,11 +146,16 @@ body {
 }
 
 input[type='range'] {
-  accent-color: #1f8a5b;
+  accent-color: #f0b429;
 }
 
 input[type='number']::-webkit-inner-spin-button,
 input[type='number']::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+select option {
+  background-color: #1e1416;
+  color: #f7f1e8;
 }

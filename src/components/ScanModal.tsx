@@ -290,13 +290,13 @@ export function ScanModal({
   const displayedFat = result ? (result.fat * portion).toFixed(1) : '0';
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0d1611] text-white flex justify-center animate-fade-in">
+    <div className="fixed inset-0 z-50 bg-[#0B0708] text-white flex justify-center animate-fade-in">
       <div className="w-full max-w-[440px] h-[100dvh] flex flex-col">
         {/* Top bar */}
         <div className="flex items-center justify-between px-4 py-3 safe-top bg-black/45">
           <div className="min-w-0">
             <h2 className="text-base font-extrabold flex items-center gap-1.5">
-              <Camera className="w-4 h-4 text-[#5ce09e]" /> Scan Kalori Makanan
+              <Camera className="w-4 h-4 text-[#22D3EE]" /> Scan Kalori Makanan
             </h2>
             <p className="text-[11px] text-white/75 truncate">
               {hasApiKey
@@ -328,20 +328,20 @@ export function ScanModal({
 
         {/* STAGE 1: Result Sheet */}
         {result ? (
-          <div className="flex-1 overflow-y-auto bg-[#f4f7f3] text-[#15221b] rounded-t-3xl p-5 space-y-4 safe-bottom animate-slide-up">
+          <div className="flex-1 overflow-y-auto bg-[#261A1C] text-[#F7F1E8] rounded-t-3xl p-5 space-y-4 safe-bottom animate-slide-up">
             {!result.isFood ? (
               <div className="py-8 text-center space-y-3">
-                <div className="w-16 h-16 rounded-2xl bg-[#fdf0e7] text-[#c75e25] mx-auto flex items-center justify-center text-3xl">
+                <div className="w-16 h-16 rounded-2xl bg-[#30220E] text-[#F5C542] mx-auto flex items-center justify-center text-3xl">
                   ❓
                 </div>
                 <h3 className="text-lg font-extrabold">Makanan Tidak Terdeteksi</h3>
-                <p className="text-xs text-[#5b6d62] leading-relaxed max-w-[290px] mx-auto">
+                <p className="text-xs text-[#C0ABAE] leading-relaxed max-w-[290px] mx-auto">
                   {result.summary} {result.warning}
                 </p>
                 <div className="flex gap-2 pt-3">
                   <button
                     onClick={handleReset}
-                    className="flex-1 rounded-2xl bg-[#1f8a5b] text-white py-3 text-sm font-bold flex items-center justify-center gap-1.5"
+                    className="flex-1 rounded-2xl bg-[#C81D25] text-white py-3 text-sm font-bold flex items-center justify-center gap-1.5"
                   >
                     <RefreshCw className="w-4 h-4" /> Foto Ulang
                   </button>
@@ -350,7 +350,7 @@ export function ScanModal({
                       setResult(null);
                       setNeedsKeyChoice(true);
                     }}
-                    className="flex-1 rounded-2xl bg-white border border-[#e2e8e0] text-[#15221b] py-3 text-sm font-bold"
+                    className="flex-1 rounded-2xl bg-[#1E1416] border border-[#3B2529] text-[#F7F1E8] py-3 text-sm font-bold"
                   >
                     Pilih Manual
                   </button>
@@ -359,14 +359,14 @@ export function ScanModal({
             ) : (
               <>
                 {errorMsg && (
-                  <div className="rounded-2xl bg-[#fbeaea] border border-[#f2c6c6] p-3 text-xs text-[#8d2424] flex gap-2">
+                  <div className="rounded-2xl bg-[#381418] border border-[#6E242C] p-3 text-xs text-[#FF9AA2] flex gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{errorMsg}</span>
                   </div>
                 )}
 
                 {result.warning && (
-                  <div className="rounded-2xl bg-[#fdf0e7] border border-[#f2ceb6] p-3 text-xs text-[#9e471a] flex gap-2">
+                  <div className="rounded-2xl bg-[#30220E] border border-[#634818] p-3 text-xs text-[#F0B429] flex gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{result.warning}</span>
                   </div>
@@ -378,15 +378,15 @@ export function ScanModal({
                     <img
                       src={photoDataUrl}
                       alt={result.name}
-                      className="w-16 h-16 rounded-2xl object-cover border border-[#e2e8e0] shrink-0"
+                      className="w-16 h-16 rounded-2xl object-cover border border-[#3B2529] shrink-0"
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded-2xl bg-white border border-[#e2e8e0] flex items-center justify-center text-3xl shrink-0">
+                    <div className="w-16 h-16 rounded-2xl bg-[#1E1416] border border-[#3B2529] flex items-center justify-center text-3xl shrink-0">
                       {result.emoji}
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] text-[#166a45] px-2 py-0.5 text-[10px] font-bold">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#341619] text-[#F0B429] px-2 py-0.5 text-[10px] font-bold">
                       <Sparkles className="w-3 h-3" />
                       {result.mode === 'gemini'
                         ? `Gemini Vision · Keyakinan ${result.confidence}%`
@@ -395,41 +395,41 @@ export function ScanModal({
                     <input
                       value={result.name}
                       onChange={(e) => setResult({ ...result, name: e.target.value })}
-                      className="mt-1 w-full bg-transparent text-lg font-extrabold text-[#15221b] outline-none border-b border-transparent focus:border-[#1f8a5b]"
+                      className="mt-1 w-full bg-transparent text-lg font-extrabold text-[#F7F1E8] outline-none border-b border-transparent focus:border-[#C81D25]"
                     />
-                    <p className="text-xs text-[#5b6d62]">{result.servingLabel}</p>
+                    <p className="text-xs text-[#C0ABAE]">{result.servingLabel}</p>
                   </div>
                 </div>
 
                 {/* Totals */}
                 <div className="grid grid-cols-4 gap-2">
-                  <div className="rounded-2xl p-2.5 text-center bg-[#1f8a5b] text-white">
+                  <div className="rounded-2xl p-2.5 text-center bg-[#C81D25] text-white">
                     <p className="text-[10px] font-semibold text-white/80">Kalori</p>
                     <p className="text-base font-extrabold">{displayedCalories}</p>
                     <p className="text-[10px] text-white/75">kkal</p>
                   </div>
-                  <div className="rounded-2xl p-2.5 text-center bg-white border border-[#e2e8e0]">
-                    <p className="text-[10px] font-semibold text-[#5b6d62]">Protein</p>
+                  <div className="rounded-2xl p-2.5 text-center bg-[#1E1416] border border-[#3B2529]">
+                    <p className="text-[10px] font-semibold text-[#C0ABAE]">Protein</p>
                     <p className="text-base font-extrabold">{displayedProtein}</p>
-                    <p className="text-[10px] text-[#7c8c82]">g</p>
+                    <p className="text-[10px] text-[#9F8B8E]">g</p>
                   </div>
-                  <div className="rounded-2xl p-2.5 text-center bg-white border border-[#e2e8e0]">
-                    <p className="text-[10px] font-semibold text-[#5b6d62]">Karbo</p>
+                  <div className="rounded-2xl p-2.5 text-center bg-[#1E1416] border border-[#3B2529]">
+                    <p className="text-[10px] font-semibold text-[#C0ABAE]">Karbo</p>
                     <p className="text-base font-extrabold">{displayedCarbs}</p>
-                    <p className="text-[10px] text-[#7c8c82]">g</p>
+                    <p className="text-[10px] text-[#9F8B8E]">g</p>
                   </div>
-                  <div className="rounded-2xl p-2.5 text-center bg-white border border-[#e2e8e0]">
-                    <p className="text-[10px] font-semibold text-[#5b6d62]">Lemak</p>
+                  <div className="rounded-2xl p-2.5 text-center bg-[#1E1416] border border-[#3B2529]">
+                    <p className="text-[10px] font-semibold text-[#C0ABAE]">Lemak</p>
                     <p className="text-base font-extrabold">{displayedFat}</p>
-                    <p className="text-[10px] text-[#7c8c82]">g</p>
+                    <p className="text-[10px] text-[#9F8B8E]">g</p>
                   </div>
                 </div>
 
                 {/* Portion multiplier */}
-                <div className="rounded-2xl bg-white border border-[#e2e8e0] p-3 space-y-2">
+                <div className="rounded-2xl bg-[#1E1416] border border-[#3B2529] p-3 space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-[#3b5144]">Sesuaikan Porsi Aktual</span>
-                    <span className="font-extrabold text-[#1f8a5b]">{portion}×</span>
+                    <span className="font-bold text-[#E2D4D1]">Sesuaikan Porsi Aktual</span>
+                    <span className="font-extrabold text-[#C81D25]">{portion}×</span>
                   </div>
                   <div className="grid grid-cols-6 gap-1.5">
                     {PORTION_OPTIONS.map((opt) => (
@@ -439,8 +439,8 @@ export function ScanModal({
                         onClick={() => setPortion(opt)}
                         className={`rounded-xl py-1.5 text-[11px] font-bold transition ${
                           portion === opt
-                            ? 'bg-[#1f8a5b] text-white'
-                            : 'bg-[#f4f7f3] text-[#5b6d62]'
+                            ? 'bg-[#C81D25] text-white'
+                            : 'bg-[#261A1C] text-[#C0ABAE]'
                         }`}
                       >
                         {opt}×
@@ -451,8 +451,8 @@ export function ScanModal({
 
                 {/* Per-component Breakdown */}
                 {result.items.length > 0 && (
-                  <div className="rounded-2xl bg-white border border-[#e2e8e0] p-3.5 space-y-2">
-                    <p className="text-xs font-bold text-[#15221b]">
+                  <div className="rounded-2xl bg-[#1E1416] border border-[#3B2529] p-3.5 space-y-2">
+                    <p className="text-xs font-bold text-[#F7F1E8]">
                       Rincian Isi Piring (centang yang dimakan)
                     </p>
                     <ul className="space-y-1.5">
@@ -463,21 +463,21 @@ export function ScanModal({
                             onClick={() => handleToggleComponent(comp.id)}
                             className={`w-full flex items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs border transition ${
                               comp.selected
-                                ? 'bg-[#f4f9f5] border-[#cce3d4] text-[#15221b]'
-                                : 'bg-[#f6f7f6] border-transparent text-[#8c9d92] line-through'
+                                ? 'bg-[#221618] border-[#5E3B1E] text-[#F7F1E8]'
+                                : 'bg-[#211719] border-transparent text-[#9C878A] line-through'
                             }`}
                           >
                             <span className="flex items-center gap-2 min-w-0">
                               <span
                                 className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 ${
-                                  comp.selected ? 'bg-[#1f8a5b] text-white' : 'bg-[#dce3dc]'
+                                  comp.selected ? 'bg-[#C81D25] text-white' : 'bg-[#3D272B]'
                                 }`}
                               >
                                 {comp.selected && <Check className="w-3 h-3" />}
                               </span>
                               <span className="truncate font-semibold">
                                 {comp.name}{' '}
-                                <span className="font-normal text-[#5b6d62]">
+                                <span className="font-normal text-[#C0ABAE]">
                                   ~{Math.round(comp.grams * portion)}g
                                 </span>
                               </span>
@@ -494,8 +494,8 @@ export function ScanModal({
 
                 {/* Re-analyze with Hint (Gemini mode) */}
                 {photoDataUrl && hasApiKey && (
-                  <div className="rounded-2xl bg-white border border-[#e2e8e0] p-3 space-y-2">
-                    <p className="text-[11px] font-bold text-[#5b6d62]">
+                  <div className="rounded-2xl bg-[#1E1416] border border-[#3B2529] p-3 space-y-2">
+                    <p className="text-[11px] font-bold text-[#C0ABAE]">
                       Hasil kurang pas? Beri petunjuk lalu analisis ulang:
                     </p>
                     <div className="flex gap-2">
@@ -503,13 +503,13 @@ export function ScanModal({
                         value={userHint}
                         onChange={(e) => setUserHint(e.target.value)}
                         placeholder="Mis. ayam bakar dada tanpa kulit, nasi 1/2"
-                        className="flex-1 rounded-xl bg-[#f4f7f3] border border-[#e2e8e0] px-3 py-2 text-xs outline-none focus:border-[#1f8a5b]"
+                        className="flex-1 rounded-xl bg-[#261A1C] border border-[#3B2529] px-3 py-2 text-xs outline-none focus:border-[#C81D25]"
                       />
                       <button
                         type="button"
                         onClick={() => void analyzeWithVision(photoDataUrl, geminiApiKey, userHint)}
                         disabled={analyzing}
-                        className="rounded-xl bg-[#1f8a5b] text-white px-3 text-xs font-bold shrink-0"
+                        className="rounded-xl bg-[#C81D25] text-white px-3 text-xs font-bold shrink-0"
                       >
                         Ulang
                       </button>
@@ -518,14 +518,14 @@ export function ScanModal({
                 )}
 
                 {/* AI Evaluation */}
-                <div className="rounded-2xl bg-white border border-[#e2e8e0] p-3.5 space-y-2">
-                  <p className="text-xs font-bold text-[#166a45] flex items-center gap-1.5">
+                <div className="rounded-2xl bg-[#1E1416] border border-[#3B2529] p-3.5 space-y-2">
+                  <p className="text-xs font-bold text-[#F0B429] flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" /> Evaluasi Gizi
                   </p>
                   {result.excesses.map((ex, i) => (
                     <p
                       key={i}
-                      className="text-xs text-[#b5551e] bg-[#fdf0e7] rounded-xl px-2.5 py-1.5"
+                      className="text-xs text-[#F5C542] bg-[#30220E] rounded-xl px-2.5 py-1.5"
                     >
                       ↑ {ex}
                     </p>
@@ -533,19 +533,19 @@ export function ScanModal({
                   {result.deficiencies.map((df, i) => (
                     <p
                       key={i}
-                      className="text-xs text-[#1d6699] bg-[#e6f2fa] rounded-xl px-2.5 py-1.5"
+                      className="text-xs text-[#38BDF8] bg-[#102833] rounded-xl px-2.5 py-1.5"
                     >
                       ↓ {df}
                     </p>
                   ))}
-                  <p className="text-xs text-[#3b5144] leading-relaxed">
+                  <p className="text-xs text-[#E2D4D1] leading-relaxed">
                     <strong>Saran:</strong> {result.recommendation}
                   </p>
                 </div>
 
                 {/* Meal slot */}
                 <div>
-                  <p className="text-xs font-bold text-[#5b6d62] mb-2">Simpan ke waktu makan:</p>
+                  <p className="text-xs font-bold text-[#C0ABAE] mb-2">Simpan ke waktu makan:</p>
                   <div className="grid grid-cols-4 gap-1.5">
                     {(['sarapan', 'siang', 'malam', 'camilan'] as MealCategory[]).map((cat) => (
                       <button
@@ -554,8 +554,8 @@ export function ScanModal({
                         onClick={() => setMealType(cat)}
                         className={`rounded-xl py-2 text-[11px] font-bold transition ${
                           mealType === cat
-                            ? 'bg-[#1f8a5b] text-white'
-                            : 'bg-white border border-[#e2e8e0] text-[#5b6d62]'
+                            ? 'bg-[#C81D25] text-white'
+                            : 'bg-[#1E1416] border border-[#3B2529] text-[#C0ABAE]'
                         }`}
                       >
                         {MEAL_CATEGORY_META[cat].emoji}{' '}
@@ -569,7 +569,7 @@ export function ScanModal({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="flex-1 rounded-2xl bg-white border border-[#e2e8e0] py-3 text-sm font-bold flex items-center justify-center gap-1.5"
+                    className="flex-1 rounded-2xl bg-[#1E1416] border border-[#3B2529] py-3 text-sm font-bold flex items-center justify-center gap-1.5"
                   >
                     <RefreshCw className="w-4 h-4" /> Foto Ulang
                   </button>
@@ -577,7 +577,7 @@ export function ScanModal({
                     type="button"
                     onClick={() => void handleSaveResult()}
                     disabled={displayedCalories <= 0}
-                    className="flex-[2] rounded-2xl bg-[#1f8a5b] disabled:opacity-40 text-white py-3 text-sm font-bold flex items-center justify-center gap-1.5"
+                    className="flex-[2] rounded-2xl bg-[#C81D25] disabled:opacity-40 text-white py-3 text-sm font-bold flex items-center justify-center gap-1.5"
                   >
                     <Check className="w-4 h-4" /> Simpan ({displayedCalories} kkal)
                   </button>
@@ -587,17 +587,17 @@ export function ScanModal({
           </div>
         ) : needsKeyChoice ? (
           /* STAGE 2: Honest Choice Sheet (no API key or API failed) */
-          <div className="flex-1 overflow-y-auto bg-[#f4f7f3] text-[#15221b] rounded-t-3xl p-4 space-y-3.5 safe-bottom animate-slide-up">
+          <div className="flex-1 overflow-y-auto bg-[#261A1C] text-[#F7F1E8] rounded-t-3xl p-4 space-y-3.5 safe-bottom animate-slide-up">
             {photoDataUrl && (
-              <div className="flex items-center gap-3 rounded-2xl bg-white border border-[#e2e8e0] p-2.5">
+              <div className="flex items-center gap-3 rounded-2xl bg-[#1E1416] border border-[#3B2529] p-2.5">
                 <img
                   src={photoDataUrl}
                   alt="Foto makanan"
                   className="w-16 h-16 rounded-xl object-cover shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-extrabold text-[#15221b]">Foto berhasil diambil</p>
-                  <p className="text-[11px] text-[#5b6d62] leading-snug mt-0.5">
+                  <p className="text-xs font-extrabold text-[#F7F1E8]">Foto berhasil diambil</p>
+                  <p className="text-[11px] text-[#C0ABAE] leading-snug mt-0.5">
                     {errorMsg
                       ? 'AI Vision sedang gagal merespons. Coba ulang atau pilih makanan yang sesuai di bawah.'
                       : 'Aktifkan Gemini AI Vision agar foto bisa dikenali otomatis & akurat — atau pilih makananmu di bawah.'}
@@ -607,27 +607,27 @@ export function ScanModal({
             )}
 
             {photoWarning && (
-              <div className="rounded-2xl bg-[#fdf0e7] border border-[#f2ceb6] p-2.5 text-[11px] text-[#9e471a] flex gap-2">
+              <div className="rounded-2xl bg-[#30220E] border border-[#634818] p-2.5 text-[11px] text-[#F0B429] flex gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{photoWarning}</span>
               </div>
             )}
 
             {errorMsg && (
-              <div className="rounded-2xl bg-[#fbeaea] border border-[#f2c6c6] p-2.5 text-xs text-[#8d2424] flex gap-2">
+              <div className="rounded-2xl bg-[#381418] border border-[#6E242C] p-2.5 text-xs text-[#FF9AA2] flex gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {/* Inline Gemini API Key Setup */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#e8f6ee] to-[#f4f9f5] border border-[#cce3d4] p-3.5 space-y-2.5">
+            <div className="rounded-2xl bg-gradient-to-br from-[#2E1417] to-[#221618] border border-[#5E3B1E] p-3.5 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-extrabold text-[#166a45] flex items-center gap-1.5">
+                  <p className="text-xs font-extrabold text-[#F0B429] flex items-center gap-1.5">
                     <KeyRound className="w-3.5 h-3.5" /> Aktifkan Scan AI Vision Otomatis
                   </p>
-                  <p className="text-[11px] text-[#3b5144] mt-0.5 leading-snug">
+                  <p className="text-[11px] text-[#E2D4D1] mt-0.5 leading-snug">
                     Tanpa API Key, browser tidak bisa menebak foto secara akurat. Masukkan Gemini API Key (bisa dibuat gratis di Google AI Studio).
                   </p>
                 </div>
@@ -636,7 +636,7 @@ export function ScanModal({
                 <button
                   type="button"
                   onClick={() => setShowKeyInput(true)}
-                  className="w-full rounded-xl bg-[#1f8a5b] text-white py-2 text-xs font-bold"
+                  className="w-full rounded-xl bg-[#C81D25] text-white py-2 text-xs font-bold"
                 >
                   Masukkan Gemini API Key
                 </button>
@@ -647,13 +647,13 @@ export function ScanModal({
                     value={keyDraft}
                     onChange={(e) => setKeyDraft(e.target.value)}
                     placeholder="Tempel API Key (AIza...)"
-                    className="flex-1 rounded-xl bg-white border border-[#cce3d4] px-3 py-2 text-xs outline-none focus:border-[#1f8a5b]"
+                    className="flex-1 rounded-xl bg-[#1E1416] border border-[#5E3B1E] px-3 py-2 text-xs outline-none focus:border-[#C81D25]"
                   />
                   <button
                     type="button"
                     onClick={handleSaveInlineKey}
                     disabled={!keyDraft.trim()}
-                    className="rounded-xl bg-[#1f8a5b] disabled:opacity-40 text-white px-3.5 text-xs font-bold shrink-0"
+                    className="rounded-xl bg-[#C81D25] disabled:opacity-40 text-white px-3.5 text-xs font-bold shrink-0"
                   >
                     Scan
                   </button>
@@ -663,16 +663,16 @@ export function ScanModal({
 
             {/* Instant Searchable Indonesian Food Picker */}
             <div className="space-y-2">
-              <p className="text-xs font-extrabold text-[#15221b]">
+              <p className="text-xs font-extrabold text-[#F7F1E8]">
                 Atau pilih makanan yang sesuai fotomu:
               </p>
               <div className="relative">
-                <Search className="w-4 h-4 text-[#7c8c82] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#9F8B8E] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   value={manualQuery}
                   onChange={(e) => setManualQuery(e.target.value)}
                   placeholder="Cari nasi, ayam bakar, telur, soto, apel..."
-                  className="w-full rounded-2xl bg-white border border-[#e2e8e0] pl-9 pr-3 py-2.5 text-xs outline-none focus:border-[#1f8a5b]"
+                  className="w-full rounded-2xl bg-[#1E1416] border border-[#3B2529] pl-9 pr-3 py-2.5 text-xs outline-none focus:border-[#C81D25]"
                 />
               </div>
               <ul className="space-y-1.5 max-h-[240px] overflow-y-auto pr-0.5">
@@ -681,20 +681,20 @@ export function ScanModal({
                     <button
                       type="button"
                       onClick={() => handlePickManualFood(food.id)}
-                      className="w-full flex items-center justify-between rounded-2xl bg-white border border-[#e2e8e0] px-3 py-2.5 text-left active:scale-[0.99] transition"
+                      className="w-full flex items-center justify-between rounded-2xl bg-[#1E1416] border border-[#3B2529] px-3 py-2.5 text-left active:scale-[0.99] transition"
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         <span className="text-xl">{food.emoji}</span>
                         <span className="min-w-0">
-                          <span className="block text-xs font-bold text-[#15221b] truncate">
+                          <span className="block text-xs font-bold text-[#F7F1E8] truncate">
                             {food.name}
                           </span>
-                          <span className="block text-[10px] text-[#5b6d62]">
+                          <span className="block text-[10px] text-[#C0ABAE]">
                             {food.servingLabel} · P {food.protein}g
                           </span>
                         </span>
                       </span>
-                      <span className="text-xs font-extrabold text-[#1f8a5b] shrink-0 ml-2">
+                      <span className="text-xs font-extrabold text-[#C81D25] shrink-0 ml-2">
                         {food.calories} kkal
                       </span>
                     </button>
@@ -706,7 +706,7 @@ export function ScanModal({
             <button
               type="button"
               onClick={handleReset}
-              className="w-full rounded-2xl bg-white border border-[#e2e8e0] py-2.5 text-xs font-bold flex items-center justify-center gap-1.5"
+              className="w-full rounded-2xl bg-[#1E1416] border border-[#3B2529] py-2.5 text-xs font-bold flex items-center justify-center gap-1.5"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Foto Ulang
             </button>
@@ -714,7 +714,7 @@ export function ScanModal({
         ) : (
           /* STAGE 0: Live Camera Viewfinder */
           <div className="flex-1 flex flex-col overflow-y-auto">
-            <div className="relative mx-4 mt-2 rounded-3xl overflow-hidden bg-[#17241c] aspect-square border border-white/10 flex items-center justify-center">
+            <div className="relative mx-4 mt-2 rounded-3xl overflow-hidden bg-[#1E1416] aspect-square border border-white/10 flex items-center justify-center">
               {photoDataUrl ? (
                 <img
                   src={photoDataUrl}
@@ -732,7 +732,7 @@ export function ScanModal({
               ) : (
                 <div className="p-6 text-center space-y-2">
                   <div className="w-14 h-14 rounded-2xl bg-white/10 mx-auto flex items-center justify-center">
-                    <Camera className="w-7 h-7 text-[#5ce09e]" />
+                    <Camera className="w-7 h-7 text-[#22D3EE]" />
                   </div>
                   <p className="text-sm font-bold">
                     {cameraStatus === 'loading'
@@ -746,19 +746,19 @@ export function ScanModal({
               )}
 
               {/* Scan Frame */}
-              <div className="pointer-events-none absolute inset-6 rounded-2xl border border-[#5ce09e]/50">
-                <span className="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 border-[#5ce09e] rounded-tl-xl" />
-                <span className="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-4 border-r-4 border-[#5ce09e] rounded-tr-xl" />
-                <span className="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-4 border-l-4 border-[#5ce09e] rounded-bl-xl" />
-                <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-4 border-r-4 border-[#5ce09e] rounded-br-xl" />
+              <div className="pointer-events-none absolute inset-6 rounded-2xl border border-[#22D3EE]/50">
+                <span className="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 border-[#22D3EE] rounded-tl-xl" />
+                <span className="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-4 border-r-4 border-[#22D3EE] rounded-tr-xl" />
+                <span className="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-4 border-l-4 border-[#22D3EE] rounded-bl-xl" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-4 border-r-4 border-[#22D3EE] rounded-br-xl" />
                 {analyzing && (
-                  <div className="absolute left-2 right-2 h-0.5 bg-[#5ce09e] shadow-[0_0_12px_#5ce09e] animate-scan-line" />
+                  <div className="absolute left-2 right-2 h-0.5 bg-[#22D3EE] shadow-[0_0_12px_#22D3EE] animate-scan-line" />
                 )}
               </div>
 
               {analyzing && (
                 <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2 p-4 text-center">
-                  <Loader2 className="w-8 h-8 animate-spin text-[#5ce09e]" />
+                  <Loader2 className="w-8 h-8 animate-spin text-[#22D3EE]" />
                   <p className="text-sm font-bold">AI Vision sedang memecah isi piring...</p>
                   <p className="text-xs text-white/75">
                     Menghitung berat, kalori & nutrisi per komponen
@@ -776,15 +776,15 @@ export function ScanModal({
                 value={userHint}
                 onChange={(e) => setUserHint(e.target.value)}
                 placeholder="Catatan opsional (mis. nasi 1/2, ayam bakar dada)"
-                className="w-full rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-xs text-white placeholder:text-white/45 outline-none focus:border-[#5ce09e]"
+                className="w-full rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-xs text-white placeholder:text-white/45 outline-none focus:border-[#22D3EE]"
               />
               {!hasApiKey && (
-                <div className="rounded-2xl bg-[#1a2e23] border border-[#2f5b43] px-3 py-2 text-[11px] text-[#bfead2] flex items-center justify-between gap-2">
+                <div className="rounded-2xl bg-[#2B1819] border border-[#6E3820] px-3 py-2 text-[11px] text-[#FCE7B2] flex items-center justify-between gap-2">
                   <span>Mode tanpa API Key: foto akan dibantu pilih manual (tidak asal tebak).</span>
                   <button
                     type="button"
                     onClick={() => setNeedsKeyChoice(true)}
-                    className="shrink-0 font-bold text-[#5ce09e] underline"
+                    className="shrink-0 font-bold text-[#22D3EE] underline"
                   >
                     Isi Key
                   </button>
@@ -810,9 +810,9 @@ export function ScanModal({
                 onClick={() => void handleCaptureFromCamera()}
                 disabled={analyzing}
                 aria-label="Ambil foto dan scan"
-                className="w-20 h-20 rounded-full bg-white p-1.5 shadow-lg active:scale-95 transition disabled:opacity-60"
+                className="w-20 h-20 rounded-full bg-[#F0B429] p-1.5 shadow-[0_0_24px_rgba(34,211,238,0.45)] active:scale-95 transition disabled:opacity-60"
               >
-                <span className="w-full h-full rounded-full bg-[#1f8a5b] flex items-center justify-center">
+                <span className="w-full h-full rounded-full bg-gradient-to-br from-[#D61F26] to-[#8F1119] flex items-center justify-center">
                   <Camera className="w-8 h-8 text-white" />
                 </span>
               </button>
@@ -823,7 +823,7 @@ export function ScanModal({
                 className="flex flex-col items-center gap-1 text-[11px] text-white/85"
               >
                 <span className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center">
-                  <Search className="w-5 h-5 text-[#5ce09e]" />
+                  <Search className="w-5 h-5 text-[#22D3EE]" />
                 </span>
                 Pilih Menu
               </button>

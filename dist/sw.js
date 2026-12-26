@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sehathari-v1';
+const CACHE_NAME = 'iron-healty-v1';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

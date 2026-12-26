@@ -66,32 +66,32 @@ export function HomeView({
       value: totals.protein,
       target: targets.protein,
       unit: 'g',
-      color: 'bg-[#1F8A5B]',
-      track: 'bg-[#E6F4EC]',
+      color: 'bg-[#C81D25]',
+      track: 'bg-[#341619]',
     },
     {
       label: 'Karbo',
       value: totals.carbs,
       target: targets.carbs,
       unit: 'g',
-      color: 'bg-[#E87A3E]',
-      track: 'bg-[#FDF0E7]',
+      color: 'bg-[#F0B429]',
+      track: 'bg-[#30220E]',
     },
     {
       label: 'Lemak',
       value: totals.fat,
       target: targets.fat,
       unit: 'g',
-      color: 'bg-[#D6A12A]',
-      track: 'bg-[#FBF4E1]',
+      color: 'bg-[#F5C542]',
+      track: 'bg-[#332912]',
     },
     {
       label: 'Serat',
       value: totals.fiber,
       target: targets.fiber,
       unit: 'g',
-      color: 'bg-[#2584C4]',
-      track: 'bg-[#E6F2FA]',
+      color: 'bg-[#0EA5E9]',
+      track: 'bg-[#102833]',
     },
   ];
 
@@ -100,28 +100,34 @@ export function HomeView({
       {/* Header */}
       <header className="flex items-center justify-between pt-2">
         <div>
-          <p className="text-xs font-medium text-[#5b6d62] capitalize">{formatDateID(todayKey)}</p>
-          <h1 className="text-xl font-extrabold tracking-tight text-[#15221b]">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#F0B429] flex items-center gap-1.5">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#22D3EE] shadow-[0_0_8px_#22D3EE]" />
+            Iron Healty
+            <span className="text-[#9F8B8E] font-medium normal-case tracking-normal">
+              · {formatDateID(todayKey)}
+            </span>
+          </p>
+          <h1 className="text-xl font-extrabold tracking-tight text-[#F7F1E8] mt-0.5">
             Halo, {profile.name} 👋
           </h1>
         </div>
         <button
           onClick={onOpenProfile}
           aria-label="Buka profil"
-          className="flex items-center gap-2 rounded-full bg-white border border-[#e2e8e0] pl-3 pr-1.5 py-1.5 shadow-sm active:scale-95 transition"
+          className="flex items-center gap-2 rounded-full bg-[#1E1416] border border-[#F0B429]/45 pl-3 pr-1.5 py-1.5 shadow-sm active:scale-95 transition"
         >
-          <span className="text-xs font-semibold text-[#1f8a5b]">BMI {targets.bmi}</span>
-          <span className="w-8 h-8 rounded-full bg-[#1f8a5b] text-white font-bold text-sm flex items-center justify-center">
-            {profile.name.charAt(0).toUpperCase() || 'S'}
+          <span className="text-xs font-bold text-[#F0B429]">BMI {targets.bmi}</span>
+          <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#D61F26] to-[#8F1119] border border-[#F0B429]/60 text-white font-bold text-sm flex items-center justify-center">
+            {profile.name.charAt(0).toUpperCase() || 'I'}
           </span>
         </button>
       </header>
 
       {/* Main Calorie Ring Card */}
-      <section className="rounded-3xl bg-white border border-[#e2e8e0] p-5 shadow-sm">
+      <section className="rounded-3xl bg-[#1E1416] border border-[#3B2529] p-5 shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] px-2.5 py-1 text-[11px] font-semibold text-[#166a45]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#341619] px-2.5 py-1 text-[11px] font-semibold text-[#F0B429]">
               <Flame className="w-3.5 h-3.5" />
               {profile.goal === 'lose'
                 ? 'Mode Defisit Kalori'
@@ -130,11 +136,11 @@ export function HomeView({
                 : 'Mode Jaga Berat'}
             </span>
           </div>
-          <span className="text-xs font-semibold text-[#5b6d62]">
-            {profile.weightKg}kg → <strong className="text-[#15221b]">{profile.targetWeightKg}kg</strong>
-            <span className="mx-1.5 text-[#cbd5cb]">·</span>
+          <span className="text-xs font-semibold text-[#C0ABAE]">
+            {profile.weightKg}kg → <strong className="text-[#F7F1E8]">{profile.targetWeightKg}kg</strong>
+            <span className="mx-1.5 text-[#52383C]">·</span>
             Skor{' '}
-            <strong className={score >= 75 ? 'text-[#1f8a5b]' : 'text-[#e87a3e]'}>{score}</strong>
+            <strong className={score >= 75 ? 'text-[#22D3EE]' : 'text-[#F0B429]'}>{score}</strong>
           </span>
         </div>
 
@@ -147,7 +153,7 @@ export function HomeView({
                 cy={ringSize / 2}
                 r={radius}
                 fill="none"
-                stroke="#edf2ec"
+                stroke="#2D1D20"
                 strokeWidth={strokeWidth}
               />
               <circle
@@ -155,54 +161,55 @@ export function HomeView({
                 cy={ringSize / 2}
                 r={radius}
                 fill="none"
-                stroke={remaining < 0 ? '#d14343' : '#1f8a5b'}
+                stroke={remaining < 0 ? '#FF4D5A' : '#22D3EE'}
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
                 strokeDasharray={circumference}
                 strokeDashoffset={dashOffset}
+                style={{ filter: remaining < 0 ? 'drop-shadow(0 0 6px rgba(255,77,90,0.65))' : 'drop-shadow(0 0 8px rgba(34,211,238,0.55))' }}
                 className="transition-all duration-700 ease-out"
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[11px] font-medium text-[#5b6d62]">
+              <span className="text-[11px] font-medium text-[#C0ABAE]">
                 {remaining >= 0 ? 'Sisa Kalori' : 'Melebihi'}
               </span>
               <span
                 className={`text-2xl font-extrabold leading-tight tracking-tight ${
-                  remaining < 0 ? 'text-[#d14343]' : 'text-[#15221b]'
+                  remaining < 0 ? 'text-[#FF4D5A]' : 'text-[#F7F1E8]'
                 }`}
               >
                 {Math.abs(remaining)}
               </span>
-              <span className="text-[11px] text-[#5b6d62]">kkal</span>
+              <span className="text-[11px] text-[#C0ABAE]">kkal</span>
             </div>
           </div>
 
           {/* Right stats */}
           <div className="flex-1 space-y-2.5 text-sm">
-            <div className="rounded-2xl bg-[#f4f7f3] px-3 py-2">
-              <p className="text-[11px] text-[#5b6d62]">Masuk</p>
-              <p className="font-bold text-[#15221b]">{Math.round(totals.calories)} kkal</p>
+            <div className="rounded-2xl bg-[#261A1C] px-3 py-2">
+              <p className="text-[11px] text-[#C0ABAE]">Masuk</p>
+              <p className="font-bold text-[#F7F1E8]">{Math.round(totals.calories)} kkal</p>
             </div>
-            <div className="rounded-2xl bg-[#fdf0e7] px-3 py-2">
-              <p className="text-[11px] text-[#a05226]">Terbakar (Olahraga)</p>
-              <p className="font-bold text-[#c75e25]">{burnedCalories} kkal</p>
+            <div className="rounded-2xl bg-[#30220E] px-3 py-2">
+              <p className="text-[11px] text-[#EAB308]">Terbakar (Olahraga)</p>
+              <p className="font-bold text-[#F5C542]">{burnedCalories} kkal</p>
             </div>
-            <div className="flex items-center justify-between px-1 text-xs text-[#5b6d62]">
+            <div className="flex items-center justify-between px-1 text-xs text-[#C0ABAE]">
               <span>Target</span>
-              <strong className="text-[#15221b]">{effectiveTarget} kkal</strong>
+              <strong className="text-[#F7F1E8]">{effectiveTarget} kkal</strong>
             </div>
           </div>
         </div>
 
         {/* Macros */}
-        <div className="grid grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-[#eef2ed]">
+        <div className="grid grid-cols-4 gap-2.5 mt-5 pt-4 border-t border-[#2F1F22]">
           {macros.map((m) => {
             const pct = Math.min(100, Math.round((m.value / Math.max(1, m.target)) * 100));
             return (
               <div key={m.label} className="space-y-1">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-[11px] font-medium text-[#5b6d62]">{m.label}</span>
+                  <span className="text-[11px] font-medium text-[#C0ABAE]">{m.label}</span>
                 </div>
                 <div className={`h-2 rounded-full ${m.track} overflow-hidden`}>
                   <div
@@ -210,9 +217,9 @@ export function HomeView({
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <p className="text-[11px] font-semibold text-[#15221b]">
+                <p className="text-[11px] font-semibold text-[#F7F1E8]">
                   {Math.round(m.value)}
-                  <span className="text-[#7c8c82] font-normal">/{m.target}{m.unit}</span>
+                  <span className="text-[#9F8B8E] font-normal">/{m.target}{m.unit}</span>
                 </p>
               </div>
             );
@@ -224,7 +231,7 @@ export function HomeView({
       <div className="grid grid-cols-2 gap-3">
         <button
           onClick={onOpenScan}
-          className="flex items-center gap-3 rounded-2xl bg-[#1f8a5b] text-white p-3.5 shadow-sm active:scale-[0.98] transition text-left"
+          className="flex items-center gap-3 rounded-2xl bg-[#C81D25] text-white p-3.5 shadow-sm active:scale-[0.98] transition text-left"
         >
           <span className="w-10 h-10 rounded-xl bg-white/18 flex items-center justify-center shrink-0">
             <Camera className="w-5 h-5" />
@@ -237,14 +244,14 @@ export function HomeView({
 
         <button
           onClick={() => onNavigate('ai')}
-          className="flex items-center gap-3 rounded-2xl bg-white border border-[#e2e8e0] text-[#15221b] p-3.5 shadow-sm active:scale-[0.98] transition text-left"
+          className="flex items-center gap-3 rounded-2xl bg-[#1E1416] border border-[#3B2529] text-[#F7F1E8] p-3.5 shadow-sm active:scale-[0.98] transition text-left"
         >
-          <span className="w-10 h-10 rounded-xl bg-[#e6f4ec] text-[#1f8a5b] flex items-center justify-center shrink-0">
+          <span className="w-10 h-10 rounded-xl bg-[#341619] text-[#C81D25] flex items-center justify-center shrink-0">
             <Sparkles className="w-5 h-5" />
           </span>
           <div>
             <p className="text-sm font-bold leading-tight">Cek Gizi AI</p>
-            <p className="text-[11px] text-[#5b6d62]">Berlebih / kurang apa?</p>
+            <p className="text-[11px] text-[#C0ABAE]">Berlebih / kurang apa?</p>
           </div>
         </button>
       </div>
@@ -255,24 +262,24 @@ export function HomeView({
         role="button"
         tabIndex={0}
         onKeyDown={(e) => e.key === 'Enter' && onNavigate('ai')}
-        className="rounded-3xl bg-gradient-to-br from-[#e8f6ee] to-[#f4f9f5] border border-[#cde5d6] p-4 cursor-pointer active:scale-[0.99] transition"
+        className="rounded-3xl bg-gradient-to-br from-[#2E1417] to-[#221618] border border-[#69262A] p-4 cursor-pointer active:scale-[0.99] transition"
       >
         <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2 text-[#166a45]">
+          <div className="flex items-center gap-2 text-[#F0B429]">
             <Sparkles className="w-4 h-4 shrink-0" />
             <span className="text-xs font-bold uppercase tracking-wide">Analisis AI Hari Ini</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#166a45]" />
+          <ChevronRight className="w-4 h-4 text-[#F0B429]" />
         </div>
-        <p className="text-sm font-semibold text-[#15221b] mt-2 leading-snug">{headline}</p>
+        <p className="text-sm font-semibold text-[#F7F1E8] mt-2 leading-snug">{headline}</p>
         <div className="flex flex-wrap gap-1.5 mt-3">
           {excesses.slice(0, 2).map((ex) => (
             <span
               key={ex.nutrient}
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                 ex.severity === 'high'
-                  ? 'bg-[#fbeaea] text-[#b42c2c]'
-                  : 'bg-[#fdf0e7] text-[#b5551e]'
+                  ? 'bg-[#381418] text-[#FF8A93]'
+                  : 'bg-[#30220E] text-[#F5C542]'
               }`}
             >
               ↑ {ex.nutrient}
@@ -281,13 +288,13 @@ export function HomeView({
           {deficiencies.slice(0, 2).map((df) => (
             <span
               key={df.nutrient}
-              className="rounded-full bg-[#e6f2fa] text-[#1d6699] px-2.5 py-0.5 text-[11px] font-semibold"
+              className="rounded-full bg-[#102833] text-[#38BDF8] px-2.5 py-0.5 text-[11px] font-semibold"
             >
               ↓ {df.nutrient}
             </span>
           ))}
           {excesses.length === 0 && deficiencies.length === 0 && (
-            <span className="rounded-full bg-white text-[#1f8a5b] px-2.5 py-0.5 text-[11px] font-semibold">
+            <span className="rounded-full bg-[#1E1416] text-[#C81D25] px-2.5 py-0.5 text-[11px] font-semibold">
               ✓ Gizi harian seimbang
             </span>
           )}
@@ -295,15 +302,15 @@ export function HomeView({
       </section>
 
       {/* Water Tracker */}
-      <section className="rounded-3xl bg-white border border-[#e2e8e0] p-4 shadow-sm">
+      <section className="rounded-3xl bg-[#1E1416] border border-[#3B2529] p-4 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-[#e6f2fa] text-[#2584c4] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-xl bg-[#102833] text-[#0EA5E9] flex items-center justify-center">
               <Droplets className="w-5 h-5" />
             </span>
             <div>
-              <p className="text-sm font-bold text-[#15221b]">Air Putih</p>
-              <p className="text-xs text-[#5b6d62]">
+              <p className="text-sm font-bold text-[#F7F1E8]">Air Putih</p>
+              <p className="text-xs text-[#C0ABAE]">
                 {waterMl} / {targets.waterMl} ml ({Math.round((waterMl / Math.max(1, targets.waterMl)) * 100)}%)
               </p>
             </div>
@@ -312,21 +319,21 @@ export function HomeView({
             <button
               onClick={() => onAddWater(-250)}
               aria-label="Kurangi air"
-              className="w-9 h-9 rounded-xl bg-[#f4f7f3] text-[#15221b] flex items-center justify-center active:scale-90 transition"
+              className="w-9 h-9 rounded-xl bg-[#261A1C] text-[#F7F1E8] flex items-center justify-center active:scale-90 transition"
             >
               <Minus className="w-4 h-4" />
             </button>
             <button
               onClick={() => onAddWater(250)}
-              className="h-9 px-3 rounded-xl bg-[#2584c4] text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition"
+              className="h-9 px-3 rounded-xl bg-[#0EA5E9] text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition"
             >
               <Plus className="w-3.5 h-3.5" /> 250ml
             </button>
           </div>
         </div>
-        <div className="mt-3 h-2.5 rounded-full bg-[#e6f2fa] overflow-hidden">
+        <div className="mt-3 h-2.5 rounded-full bg-[#102833] overflow-hidden">
           <div
-            className="h-full rounded-full bg-[#2584c4] transition-all duration-500"
+            className="h-full rounded-full bg-[#0EA5E9] transition-all duration-500"
             style={{ width: `${Math.min(100, (waterMl / Math.max(1, targets.waterMl)) * 100)}%` }}
           />
         </div>
@@ -335,23 +342,23 @@ export function HomeView({
       {/* Upcoming Workout & Next Alarm */}
       <div className="grid grid-cols-1 gap-3">
         {nextWorkout && (
-          <section className="rounded-3xl bg-white border border-[#e2e8e0] p-4 shadow-sm flex items-center justify-between gap-3">
+          <section className="rounded-3xl bg-[#1E1416] border border-[#3B2529] p-4 shadow-sm flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <span
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                   nextWorkout.completed
-                    ? 'bg-[#e6f4ec] text-[#1f8a5b]'
-                    : 'bg-[#fdf0e7] text-[#e87a3e]'
+                    ? 'bg-[#341619] text-[#C81D25]'
+                    : 'bg-[#30220E] text-[#F0B429]'
                 }`}
               >
                 <Dumbbell className="w-5 h-5" />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#5b6d62] uppercase tracking-wide">
+                <p className="text-[11px] font-semibold text-[#C0ABAE] uppercase tracking-wide">
                   Jadwal Olahraga
                 </p>
-                <p className="text-sm font-bold text-[#15221b] truncate">{nextWorkout.title}</p>
-                <p className="text-xs text-[#5b6d62] flex items-center gap-1.5">
+                <p className="text-sm font-bold text-[#F7F1E8] truncate">{nextWorkout.title}</p>
+                <p className="text-xs text-[#C0ABAE] flex items-center gap-1.5">
                   <Clock className="w-3 h-3" /> {nextWorkout.time} · {nextWorkout.durationMin} mnt · ~{nextWorkout.caloriesBurned} kkal
                 </p>
               </div>
@@ -360,8 +367,8 @@ export function HomeView({
               onClick={() => onToggleWorkout(nextWorkout.id)}
               className={`shrink-0 rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1 active:scale-95 transition ${
                 nextWorkout.completed
-                  ? 'bg-[#e6f4ec] text-[#166a45]'
-                  : 'bg-[#1f8a5b] text-white'
+                  ? 'bg-[#341619] text-[#F0B429]'
+                  : 'bg-[#C81D25] text-white'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -375,22 +382,22 @@ export function HomeView({
           role="button"
           tabIndex={0}
           onKeyDown={(e) => e.key === 'Enter' && onNavigate('schedule')}
-          className="rounded-3xl bg-white border border-[#e2e8e0] p-4 shadow-sm flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition"
+          className="rounded-3xl bg-[#1E1416] border border-[#3B2529] p-4 shadow-sm flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-11 h-11 rounded-2xl bg-[#f4f7f3] text-[#1f8a5b] flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 rounded-2xl bg-[#261A1C] text-[#C81D25] flex items-center justify-center shrink-0">
               <Bell className="w-5 h-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold text-[#5b6d62] uppercase tracking-wide">
+              <p className="text-[11px] font-semibold text-[#C0ABAE] uppercase tracking-wide">
                 Alarm Aktif ({activeAlarms.length})
               </p>
-              <p className="text-sm font-bold text-[#15221b] truncate">
+              <p className="text-sm font-bold text-[#F7F1E8] truncate">
                 {nextAlarm ? `${nextAlarm.time} — ${nextAlarm.label}` : 'Belum ada alarm aktif'}
               </p>
             </div>
           </div>
-          <ChevronRight className="w-5 h-5 text-[#90a096] shrink-0" />
+          <ChevronRight className="w-5 h-5 text-[#9B8689] shrink-0" />
         </section>
       </div>
     </div>

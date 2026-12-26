@@ -1,8 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="120" fill="#1F8A5B"/>
-  <path d="M256 128c-66 0-120 54-120 120 0 88 86 136 120 156 34-20 120-68 120-156 0-66-54-120-120-120z" fill="#E9F5EE"/>
-  <path d="M256 176c0 0 0 112 0 168" stroke="#1F8A5B" stroke-width="20" stroke-linecap="round"/>
-  <path d="M256 244c26-34 62-42 62-42s-6 40-34 66" fill="#34B37A"/>
-  <path d="M256 286c-26-34-62-42-62-42s6 40 34 66" fill="#166E47"/>
-  <circle cx="332" cy="184" r="18" fill="#E87A3E"/>
+  <defs>
+    <radialGradient id="armorGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#C81D25"/>
+      <stop offset="70%" stop-color="#7F1016"/>
+      <stop offset="100%" stop-color="#3F090C"/>
+    </radialGradient>
+    <radialGradient id="arcGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E0F9FF"/>
+      <stop offset="45%" stop-color="#22D3EE"/>
+      <stop offset="85%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#082F49"/>
+    </radialGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="50%" stop-color="#F0B429"/>
+      <stop offset="100%" stop-color="#B7791F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#armorGlow)"/>
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="url(#goldRim)" stroke-width="14"/>
+  <!-- Outer Armor Ring -->
+  <circle cx="256" cy="256" r="154" fill="#1C1113" stroke="url(#goldRim)" stroke-width="18"/>
+  <!-- Reactor Glow Ring -->
+  <circle cx="256" cy="256" r="118" fill="url(#arcGlow)"/>
+  <!-- Reactor Coil Segments -->
+  <g stroke="#1C1113" stroke-width="14" stroke-linecap="round">
+    <line x1="256" y1="130" x2="256" y2="176"/>
+    <line x1="256" y1="336" x2="256" y2="382"/>
+    <line x1="130" y1="256" x2="176" y2="256"/>
+    <line x1="336" y1="256" x2="382" y2="256"/>
+    <line x1="167" y1="167" x2="198" y2="198"/>
+    <line x1="314" y1="314" x2="345" y2="345"/>
+    <line x1="345" y1="167" x2="314" y2="198"/>
+    <line x1="198" y1="314" x2="167" y2="345"/>
+  </g>
+  <!-- Center Triangle Core -->
+  <polygon points="256,192 312,292 200,292" fill="#E0F9FF" stroke="#0284C7" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="256" cy="258" r="24" fill="#FFFFFF"/>
 </svg>

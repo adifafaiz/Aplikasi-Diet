@@ -6,7 +6,6 @@ import {
   Check,
   Dumbbell,
   Flame,
-  Leaf,
   Ruler,
   Scale,
   Sparkles,
@@ -91,15 +90,15 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
         <header className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-9 h-9 rounded-2xl bg-[#1f8a5b] text-white flex items-center justify-center shadow-sm">
-                <Leaf className="w-5 h-5" />
+              <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#D61F26] to-[#7F1016] border border-[#F0B429]/60 flex items-center justify-center shadow-md overflow-hidden">
+                <img src="/icon.svg" alt="Iron Healty" className="w-9 h-9" />
               </span>
               <div>
-                <p className="text-sm font-extrabold text-[#15221b] leading-tight">SehatHari</p>
-                <p className="text-[11px] text-[#5b6d62]">Setup Rencana Dietmu</p>
+                <p className="text-sm font-extrabold text-[#F0B429] tracking-wide leading-tight">Iron Healty</p>
+                <p className="text-[11px] text-[#C0ABAE]">Setup Rencana Dietmu</p>
               </div>
             </div>
-            <span className="rounded-full bg-[#e6f4ec] text-[#166a45] px-2.5 py-1 text-[11px] font-bold">
+            <span className="rounded-full bg-[#341619] text-[#F0B429] px-2.5 py-1 text-[11px] font-bold">
               Langkah {step}/{TOTAL_STEPS}
             </span>
           </div>
@@ -109,7 +108,7 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
               <div
                 key={idx}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
-                  idx <= step ? 'bg-[#1f8a5b]' : 'bg-[#dce5da]'
+                  idx <= step ? 'bg-[#C81D25]' : 'bg-[#3A2529]'
                 }`}
               />
             ))}
@@ -121,31 +120,31 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
           {step === 1 && (
             <div className="space-y-5">
               <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1f8a5b]">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#C81D25]">
                   <User className="w-3.5 h-3.5" /> Kenalan Dulu
                 </span>
-                <h1 className="text-2xl font-extrabold tracking-tight text-[#15221b]">
+                <h1 className="text-2xl font-extrabold tracking-tight text-[#F7F1E8]">
                   Siapa namamu?
                 </h1>
-                <p className="text-sm text-[#5b6d62] leading-relaxed">
+                <p className="text-sm text-[#C0ABAE] leading-relaxed">
                   Data dasar ini dipakai untuk menghitung kebutuhan kalori harian, target gizi, dan jadwal sehatmu ke depan.
                 </p>
               </div>
 
-              <div className="rounded-3xl bg-white border border-[#e2e8e0] p-4 space-y-4 shadow-sm">
+              <div className="rounded-3xl bg-[#1E1416] border border-[#3B2529] p-4 space-y-4 shadow-sm">
                 <div>
-                  <label className="text-xs font-bold text-[#3b5144]">Nama Panggilan</label>
+                  <label className="text-xs font-bold text-[#E2D4D1]">Nama Panggilan</label>
                   <input
                     value={profile.name}
                     onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                     placeholder="Contoh: Rina, Budi, Andi..."
                     autoFocus
-                    className="mt-1.5 w-full rounded-2xl bg-[#f4f7f3] border border-[#e2e8e0] px-4 py-3 text-sm font-medium outline-none focus:border-[#1f8a5b]"
+                    className="mt-1.5 w-full rounded-2xl bg-[#261A1C] border border-[#3B2529] px-4 py-3 text-sm font-medium outline-none focus:border-[#C81D25]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#3b5144]">Jenis Kelamin</label>
+                  <label className="text-xs font-bold text-[#E2D4D1]">Jenis Kelamin</label>
                   <div className="grid grid-cols-2 gap-2.5 mt-1.5">
                     {(
                       [
@@ -159,8 +158,8 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
                         onClick={() => setProfile({ ...profile, gender: g.id })}
                         className={`rounded-2xl border py-3 px-3 text-sm font-bold flex items-center justify-center gap-2 transition ${
                           profile.gender === g.id
-                            ? 'bg-[#e6f4ec] border-[#1f8a5b] text-[#166a45]'
-                            : 'bg-[#f4f7f3] border-transparent text-[#5b6d62]'
+                            ? 'bg-[#341619] border-[#C81D25] text-[#F0B429]'
+                            : 'bg-[#261A1C] border-transparent text-[#C0ABAE]'
                         }`}
                       >
                         <span>{g.emoji}</span>
@@ -171,7 +170,7 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#3b5144]">Umur (tahun)</label>
+                  <label className="text-xs font-bold text-[#E2D4D1]">Umur (tahun)</label>
                   <input
                     type="number"
                     min={10}
@@ -180,7 +179,7 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
                     onChange={(e) =>
                       setProfile({ ...profile, age: Math.max(0, Number(e.target.value)) })
                     }
-                    className="mt-1.5 w-full rounded-2xl bg-[#f4f7f3] border border-[#e2e8e0] px-4 py-3 text-base font-extrabold outline-none focus:border-[#1f8a5b]"
+                    className="mt-1.5 w-full rounded-2xl bg-[#261A1C] border border-[#3B2529] px-4 py-3 text-base font-extrabold outline-none focus:border-[#C81D25]"
                   />
                 </div>
               </div>
@@ -190,22 +189,22 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
           {step === 2 && (
             <div className="space-y-5">
               <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1f8a5b]">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#C81D25]">
                   <Scale className="w-3.5 h-3.5" /> Ukuran Tubuh & Target
                 </span>
-                <h1 className="text-2xl font-extrabold tracking-tight text-[#15221b]">
+                <h1 className="text-2xl font-extrabold tracking-tight text-[#F7F1E8]">
                   Berapa tinggi & berat badanmu?
                 </h1>
-                <p className="text-sm text-[#5b6d62] leading-relaxed">
+                <p className="text-sm text-[#C0ABAE] leading-relaxed">
                   Dari angka ini aplikasi akan menentukan BMI, kebutuhan kalori, dan estimasi waktu menuju berat targetmu.
                 </p>
               </div>
 
-              <div className="rounded-3xl bg-white border border-[#e2e8e0] p-4 space-y-3.5 shadow-sm">
+              <div className="rounded-3xl bg-[#1E1416] border border-[#3B2529] p-4 space-y-3.5 shadow-sm">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-[#3b5144] flex items-center gap-1">
-                      <Ruler className="w-3.5 h-3.5 text-[#1f8a5b]" /> Tinggi (cm)
+                    <label className="text-xs font-bold text-[#E2D4D1] flex items-center gap-1">
+                      <Ruler className="w-3.5 h-3.5 text-[#C81D25]" /> Tinggi (cm)
                     </label>
                     <input
                       type="number"
@@ -215,12 +214,12 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
                       onChange={(e) =>
                         setProfile({ ...profile, heightCm: Math.max(0, Number(e.target.value)) })
                       }
-                      className="mt-1.5 w-full rounded-2xl bg-[#f4f7f3] border border-[#e2e8e0] px-3.5 py-3 text-lg font-extrabold outline-none focus:border-[#1f8a5b]"
+                      className="mt-1.5 w-full rounded-2xl bg-[#261A1C] border border-[#3B2529] px-3.5 py-3 text-lg font-extrabold outline-none focus:border-[#C81D25]"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-[#3b5144] flex items-center gap-1">
-                      <Scale className="w-3.5 h-3.5 text-[#1f8a5b]" /> Berat Saat Ini (kg)
+                    <label className="text-xs font-bold text-[#E2D4D1] flex items-center gap-1">
+                      <Scale className="w-3.5 h-3.5 text-[#C81D25]" /> Berat Saat Ini (kg)
                     </label>
                     <input
                       type="number"
@@ -231,14 +230,14 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
                       onChange={(e) =>
                         setProfile({ ...profile, weightKg: Math.max(0, Number(e.target.value)) })
                       }
-                      className="mt-1.5 w-full rounded-2xl bg-[#f4f7f3] border border-[#e2e8e0] px-3.5 py-3 text-lg font-extrabold outline-none focus:border-[#1f8a5b]"
+                      className="mt-1.5 w-full rounded-2xl bg-[#261A1C] border border-[#3B2529] px-3.5 py-3 text-lg font-extrabold outline-none focus:border-[#C81D25]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#3b5144] flex items-center gap-1">
-                    <Target className="w-3.5 h-3.5 text-[#e87a3e]" /> Berat Badan Target (kg)
+                  <label className="text-xs font-bold text-[#E2D4D1] flex items-center gap-1">
+                    <Target className="w-3.5 h-3.5 text-[#F0B429]" /> Berat Badan Target (kg)
                   </label>
                   <input
                     type="number"
@@ -252,22 +251,22 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
                         targetWeightKg: Math.max(0, Number(e.target.value)),
                       })
                     }
-                    className="mt-1.5 w-full rounded-2xl bg-[#fdf0e7] border border-[#f2ceb6] px-4 py-3 text-lg font-extrabold text-[#9e471a] outline-none focus:border-[#e87a3e]"
+                    className="mt-1.5 w-full rounded-2xl bg-[#30220E] border border-[#634818] px-4 py-3 text-lg font-extrabold text-[#F0B429] outline-none focus:border-[#F0B429]"
                   />
                 </div>
               </div>
 
               {/* Real-time BMI Preview */}
               {profile.heightCm >= 100 && profile.weightKg >= 25 && (
-                <div className="rounded-3xl bg-gradient-to-br from-[#e8f6ee] to-[#f4f9f5] border border-[#cce3d4] p-4 flex items-center justify-between gap-3">
+                <div className="rounded-3xl bg-gradient-to-br from-[#2E1417] to-[#221618] border border-[#5E3B1E] p-4 flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-[#166a45]">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-[#F0B429]">
                       Status BMI Saat Ini
                     </p>
-                    <p className="text-sm font-bold text-[#15221b] mt-0.5">
-                      Kategori: <span className="text-[#1f8a5b]">{liveTargets.bmiLabel}</span>
+                    <p className="text-sm font-bold text-[#F7F1E8] mt-0.5">
+                      Kategori: <span className="text-[#C81D25]">{liveTargets.bmiLabel}</span>
                     </p>
-                    <p className="text-xs text-[#5b6d62] mt-0.5">
+                    <p className="text-xs text-[#C0ABAE] mt-0.5">
                       Selisih ke target:{' '}
                       <strong>
                         {profile.targetWeightKg - profile.weightKg > 0 ? '+' : ''}
@@ -275,11 +274,11 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
                       </strong>
                     </p>
                   </div>
-                  <div className="w-16 h-16 rounded-2xl bg-white border border-[#cce3d4] flex flex-col items-center justify-center shrink-0">
-                    <span className="text-xl font-extrabold text-[#1f8a5b] leading-none">
+                  <div className="w-16 h-16 rounded-2xl bg-[#1E1416] border border-[#5E3B1E] flex flex-col items-center justify-center shrink-0">
+                    <span className="text-xl font-extrabold text-[#C81D25] leading-none">
                       {liveTargets.bmi}
                     </span>
-                    <span className="text-[10px] text-[#5b6d62] mt-0.5">BMI</span>
+                    <span className="text-[10px] text-[#C0ABAE] mt-0.5">BMI</span>
                   </div>
                 </div>
               )}
@@ -289,19 +288,19 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
           {step === 3 && (
             <div className="space-y-5">
               <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1f8a5b]">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#C81D25]">
                   <Flame className="w-3.5 h-3.5" /> Tujuan & Gaya Hidup
                 </span>
-                <h1 className="text-2xl font-extrabold tracking-tight text-[#15221b]">
+                <h1 className="text-2xl font-extrabold tracking-tight text-[#F7F1E8]">
                   Apa fokus utamamu?
                 </h1>
-                <p className="text-sm text-[#5b6d62] leading-relaxed">
+                <p className="text-sm text-[#C0ABAE] leading-relaxed">
                   Kami akan menyesuaikan target kalori, porsi protein, dan jadwal olahraga yang paling realistis untukmu.
                 </p>
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-bold text-[#3b5144]">Tujuan Diet</p>
+                <p className="text-xs font-bold text-[#E2D4D1]">Tujuan Diet</p>
                 {(
                   [
                     {
@@ -330,17 +329,17 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
                     onClick={() => setProfile({ ...profile, goal: g.id })}
                     className={`w-full rounded-2xl border p-3.5 flex items-center gap-3 text-left transition ${
                       profile.goal === g.id
-                        ? 'bg-[#e6f4ec] border-[#1f8a5b]'
-                        : 'bg-white border-[#e2e8e0]'
+                        ? 'bg-[#341619] border-[#C81D25]'
+                        : 'bg-[#1E1416] border-[#3B2529]'
                     }`}
                   >
                     <span className="text-2xl">{g.emoji}</span>
                     <div className="flex-1">
-                      <p className="text-sm font-bold text-[#15221b]">{g.title}</p>
-                      <p className="text-xs text-[#5b6d62]">{g.desc}</p>
+                      <p className="text-sm font-bold text-[#F7F1E8]">{g.title}</p>
+                      <p className="text-xs text-[#C0ABAE]">{g.desc}</p>
                     </div>
                     {profile.goal === g.id && (
-                      <span className="w-6 h-6 rounded-full bg-[#1f8a5b] text-white flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-[#C81D25] text-white flex items-center justify-center shrink-0">
                         <Check className="w-3.5 h-3.5" />
                       </span>
                     )}
@@ -349,7 +348,7 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-bold text-[#3b5144]">Aktivitas Harian</p>
+                <p className="text-xs font-bold text-[#E2D4D1]">Aktivitas Harian</p>
                 <div className="grid grid-cols-1 gap-2">
                   {(
                     [
@@ -365,16 +364,16 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
                       onClick={() => setProfile({ ...profile, activityLevel: act.id })}
                       className={`rounded-2xl border px-3.5 py-2.5 flex items-center justify-between text-left transition ${
                         profile.activityLevel === act.id
-                          ? 'bg-[#e6f4ec] border-[#1f8a5b]'
-                          : 'bg-white border-[#e2e8e0]'
+                          ? 'bg-[#341619] border-[#C81D25]'
+                          : 'bg-[#1E1416] border-[#3B2529]'
                       }`}
                     >
                       <div>
-                        <p className="text-xs font-bold text-[#15221b]">{act.title}</p>
-                        <p className="text-[11px] text-[#5b6d62]">{act.desc}</p>
+                        <p className="text-xs font-bold text-[#F7F1E8]">{act.title}</p>
+                        <p className="text-[11px] text-[#C0ABAE]">{act.desc}</p>
                       </div>
                       {profile.activityLevel === act.id && (
-                        <Check className="w-4 h-4 text-[#1f8a5b] shrink-0" />
+                        <Check className="w-4 h-4 text-[#C81D25] shrink-0" />
                       )}
                     </button>
                   ))}
@@ -386,17 +385,17 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
           {step === 4 && (
             <div className="space-y-4">
               <div className="space-y-1">
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1f8a5b]">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#C81D25]">
                   <Sparkles className="w-3.5 h-3.5" /> Rencana Personal Siap!
                 </span>
-                <h1 className="text-2xl font-extrabold tracking-tight text-[#15221b]">
+                <h1 className="text-2xl font-extrabold tracking-tight text-[#F7F1E8]">
                   Panduanmu ke Depan, {profile.name || 'Teman'}
                 </h1>
-                <p className="text-xs text-[#5b6d62] leading-relaxed">{plan.summary}</p>
+                <p className="text-xs text-[#C0ABAE] leading-relaxed">{plan.summary}</p>
               </div>
 
               {/* Targets Hero */}
-              <div className="rounded-3xl bg-gradient-to-br from-[#1f8a5b] to-[#166a45] text-white p-4 space-y-3 shadow-sm">
+              <div className="rounded-3xl bg-gradient-to-br from-[#C81D25] via-[#99151C] to-[#5E0B10] border border-[#F0B429]/45 text-white p-4 space-y-3 shadow-md">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-[11px] text-white/75">Target Kalori Harian</p>
@@ -438,19 +437,19 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
               </div>
 
               {/* Action Guidance */}
-              <div className="rounded-3xl bg-white border border-[#e2e8e0] p-4 space-y-3 shadow-sm">
-                <p className="text-xs font-extrabold text-[#15221b] uppercase tracking-wide">
+              <div className="rounded-3xl bg-[#1E1416] border border-[#3B2529] p-4 space-y-3 shadow-sm">
+                <p className="text-xs font-extrabold text-[#F7F1E8] uppercase tracking-wide">
                   Yang Perlu Kamu Lakukan di Aplikasi Ini
                 </p>
                 <div className="space-y-2.5">
                   {plan.guidance.map((g) => (
                     <div key={g.title} className="flex items-start gap-2.5">
-                      <span className="w-8 h-8 rounded-xl bg-[#f4f7f3] flex items-center justify-center text-base shrink-0">
+                      <span className="w-8 h-8 rounded-xl bg-[#261A1C] flex items-center justify-center text-base shrink-0">
                         {g.emoji}
                       </span>
                       <div>
-                        <p className="text-xs font-bold text-[#15221b]">{g.title}</p>
-                        <p className="text-[11px] text-[#5b6d62] leading-snug">{g.detail}</p>
+                        <p className="text-xs font-bold text-[#F7F1E8]">{g.title}</p>
+                        <p className="text-[11px] text-[#C0ABAE] leading-snug">{g.detail}</p>
                       </div>
                     </div>
                   ))}
@@ -458,37 +457,37 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
               </div>
 
               {/* Setup toggles */}
-              <div className="rounded-3xl bg-white border border-[#e2e8e0] p-4 space-y-3 shadow-sm">
+              <div className="rounded-3xl bg-[#1E1416] border border-[#3B2529] p-4 space-y-3 shadow-sm">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={applyScheduleAndAlarms}
                     onChange={(e) => setApplyScheduleAndAlarms(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-[#1f8a5b]"
+                    className="mt-0.5 w-4 h-4 accent-[#C81D25]"
                   />
                   <div className="text-xs">
-                    <p className="font-bold text-[#15221b] flex items-center gap-1.5">
-                      <Dumbbell className="w-3.5 h-3.5 text-[#1f8a5b]" />
-                      <Bell className="w-3.5 h-3.5 text-[#1f8a5b]" />
+                    <p className="font-bold text-[#F7F1E8] flex items-center gap-1.5">
+                      <Dumbbell className="w-3.5 h-3.5 text-[#C81D25]" />
+                      <Bell className="w-3.5 h-3.5 text-[#C81D25]" />
                       Pasang jadwal olahraga & alarm otomatis
                     </p>
-                    <p className="text-[11px] text-[#5b6d62]">
+                    <p className="text-[11px] text-[#C0ABAE]">
                       {plan.suggestedWorkouts.length} jadwal olahraga + {plan.suggestedAlarms.length}{' '}
                       alarm harian sesuai tujuanmu
                     </p>
                   </div>
                 </label>
 
-                <label className="flex items-start gap-2.5 cursor-pointer pt-2 border-t border-[#eef2ed]">
+                <label className="flex items-start gap-2.5 cursor-pointer pt-2 border-t border-[#2F1F22]">
                   <input
                     type="checkbox"
                     checked={includeSampleMeals}
                     onChange={(e) => setIncludeSampleMeals(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-[#1f8a5b]"
+                    className="mt-0.5 w-4 h-4 accent-[#C81D25]"
                   />
                   <div className="text-xs">
-                    <p className="font-bold text-[#15221b]">Sertakan contoh catatan makanan hari ini</p>
-                    <p className="text-[11px] text-[#5b6d62]">
+                    <p className="font-bold text-[#F7F1E8]">Sertakan contoh catatan makanan hari ini</p>
+                    <p className="text-[11px] text-[#C0ABAE]">
                       Kosongkan jika ingin mulai mencatat makanan sendiri dari nol
                     </p>
                   </div>
@@ -504,7 +503,7 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
             <button
               type="button"
               onClick={() => setStep((s) => Math.max(1, s - 1))}
-              className="h-12 px-4 rounded-2xl bg-white border border-[#e2e8e0] text-[#15221b] text-sm font-bold flex items-center justify-center gap-1 active:scale-95 transition"
+              className="h-12 px-4 rounded-2xl bg-[#1E1416] border border-[#3B2529] text-[#F7F1E8] text-sm font-bold flex items-center justify-center gap-1 active:scale-95 transition"
             >
               <ArrowLeft className="w-4 h-4" /> Kembali
             </button>
@@ -514,7 +513,7 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
               type="button"
               onClick={handleNext}
               disabled={!canGoNext}
-              className="flex-1 h-12 rounded-2xl bg-[#1f8a5b] disabled:opacity-40 text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition"
+              className="flex-1 h-12 rounded-2xl bg-[#C81D25] disabled:opacity-40 text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition"
             >
               Lanjut <ArrowRight className="w-4 h-4" />
             </button>
@@ -522,7 +521,7 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
             <button
               type="button"
               onClick={handleFinish}
-              className="flex-1 h-12 rounded-2xl bg-[#1f8a5b] text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.99] transition"
+              className="flex-1 h-12 rounded-2xl bg-[#C81D25] text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.99] transition"
             >
               <Sparkles className="w-4 h-4" /> Mulai Perjalanan Sehatku
             </button>

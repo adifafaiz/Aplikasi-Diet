@@ -208,7 +208,7 @@ export function createDefaultState(): AppState {
       {
         id: 'seed-c1',
         role: 'assistant',
-        text: 'Halo! Saya Asisten Gizi SehatHari. Saya bisa mengecek apakah makananmu hari ini berlebihan atau kurang nutrisi tertentu, serta menyarankan menu pengganti yang pas. Coba tanya: "Apa yang kurang dari makanku hari ini?"',
+        text: 'Halo! Saya Asisten Gizi Iron Healty. Saya bisa mengecek apakah makananmu hari ini berlebihan atau kurang nutrisi tertentu, serta menyarankan menu pengganti yang pas. Coba tanya: "Apa yang kurang dari makanku hari ini?"',
         timestamp: '08:00',
         mode: 'lokal',
       },

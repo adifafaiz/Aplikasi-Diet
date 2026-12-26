@@ -78,7 +78,7 @@ export default function App() {
         }));
         setActiveAlarmBanner(matched);
         if (matched.soundEnabled) playAlarmChime();
-        showBrowserNotification('Pengingat SehatHari', `${matched.time} — ${matched.label}`);
+        showBrowserNotification('Pengingat Iron Healty', `${matched.time} — ${matched.label}`);
       }
     }, 15000);
 
@@ -324,7 +324,7 @@ export default function App() {
       {/* Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 bg-white/95 backdrop-blur-md border-t border-[#e2e8e0] px-2 pt-2 safe-bottom"
+        className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 bg-[#160E10]/95 backdrop-blur-md border-t border-[#3B2529] px-2 pt-2 safe-bottom"
       >
         <div className="grid grid-cols-5 items-end">
           <NavButton
@@ -345,11 +345,11 @@ export default function App() {
             <button
               onClick={() => openScan()}
               aria-label="Scan makanan pakai kamera"
-              className="w-14 h-14 rounded-full bg-[#1f8a5b] text-white shadow-lg border-4 border-white flex items-center justify-center active:scale-95 transition animate-pulse-ring"
+              className="w-14 h-14 rounded-full bg-gradient-to-br from-[#D61F26] to-[#8F1119] text-white shadow-lg border-4 border-[#F0B429] flex items-center justify-center active:scale-95 transition animate-pulse-ring"
             >
               <Camera className="w-6 h-6" />
             </button>
-            <span className="text-[10px] font-bold text-[#1f8a5b] mt-1">Scan</span>
+            <span className="text-[10px] font-bold text-[#F0B429] mt-1">Scan</span>
           </div>
 
           <NavButton
@@ -369,13 +369,13 @@ export default function App() {
 
       {/* Active Alarm Banner */}
       {activeAlarmBanner && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[416px] z-50 rounded-2xl bg-[#15221b] text-white p-4 shadow-xl flex items-center justify-between gap-3 animate-slide-up">
+        <div className="fixed top-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[416px] z-50 rounded-2xl bg-[#1C1113] border border-[#F0B429]/50 text-[#F7F1E8] p-4 shadow-xl flex items-center justify-between gap-3 animate-slide-up">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-10 h-10 rounded-xl bg-[#1f8a5b] flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-xl bg-[#C81D25] text-[#F0B429] flex items-center justify-center shrink-0">
               <BellRing className="w-5 h-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] text-[#5ce09e] font-bold">
+              <p className="text-[11px] text-[#22D3EE] font-bold">
                 ALARM {activeAlarmBanner.time} ({getCurrentTime()})
               </p>
               <p className="text-sm font-bold truncate">{activeAlarmBanner.label}</p>
@@ -393,7 +393,7 @@ export default function App() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 rounded-full bg-[#15221b] text-white text-xs font-semibold px-4 py-2.5 shadow-lg whitespace-nowrap animate-fade-in">
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 rounded-full bg-[#1C1113] border border-[#F0B429]/45 text-[#F7F1E8] text-xs font-semibold px-4 py-2.5 shadow-lg whitespace-nowrap animate-fade-in">
           {toast}
         </div>
       )}
@@ -444,7 +444,7 @@ function NavButton({
     <button
       onClick={onClick}
       className={`flex flex-col items-center justify-center gap-0.5 py-1 transition ${
-        active ? 'text-[#1f8a5b]' : 'text-[#7c8c82]'
+        active ? 'text-[#F0B429]' : 'text-[#9F8B8E]'
       }`}
     >
       <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 1.9} />

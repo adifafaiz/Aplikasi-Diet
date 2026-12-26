@@ -1,11 +1,13 @@
 import { AppState } from '../types';
 import { createDefaultState } from '../data/defaults';
 
-const STORAGE_KEY = 'sehathari_app_state_v1';
+const STORAGE_KEY = 'ironhealty_app_state_v1';
+const LEGACY_STORAGE_KEY = 'sehathari_app_state_v1';
 
 export function loadState(): AppState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const defaults = createDefaultState();

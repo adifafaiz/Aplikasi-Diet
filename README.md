@@ -1,6 +1,6 @@
-# SehatHari — Aplikasi Diet & Kesehatan Pintar
+# Iron Healty — Aplikasi Diet & Kesehatan Pintar (Tema Iron Man)
 
-Aplikasi diet sehat berbasis **PWA (Progressive Web App)** yang dirancang khusus untuk layar **handphone (mobile-first)** dan dapat ditambahkan langsung ke layar utama HP.
+Aplikasi diet sehat berbasis **PWA (Progressive Web App)** dengan tema warna **Iron Man (Crimson Red, Stark Gold & Arc Reactor Cyan)** yang dirancang khusus untuk layar **handphone (mobile-first)** dan dapat ditambahkan langsung ke layar utama HP.
 
 ## Fitur Utama
 

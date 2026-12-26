@@ -1,12 +1,12 @@
 {
-  "name": "SehatHari — Diet & Kesehatan Pintar",
-  "short_name": "SehatHari",
-  "description": "Catat makanan, scan kalori lewat kamera, atur jadwal olahraga, alarm kesehatan, dan analisis gizi AI.",
+  "name": "Iron Healty — Diet & Kesehatan Pintar",
+  "short_name": "Iron Healty",
+  "description": "Catat makanan, scan kalori lewat kamera, atur jadwal olahraga, alarm kesehatan, dan analisis gizi AI dengan tema Iron Man.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F6F8F5",
-  "theme_color": "#1F8A5B",
+  "background_color": "#120C0D",
+  "theme_color": "#C81D25",
   "lang": "id",
   "icons": [
     {

@@ -429,7 +429,7 @@ export async function askNutritionAI(
               .join('\n')
           : 'Belum ada makanan tercatat hari ini.';
 
-      const systemContext = `Kamu adalah Ahli Gizi & Pelatih Diet Sehat berbahasa Indonesia bernama Asisten SehatHari.
+      const systemContext = `Kamu adalah Ahli Gizi & Pelatih Diet Sehat berbahasa Indonesia bernama Asisten Iron Healty.
 Profil pengguna: ${profile.name}, ${profile.age} th, BB ${profile.weightKg}kg (target ${profile.targetWeightKg}kg), TB ${profile.heightCm}cm, tujuan: ${
         profile.goal === 'lose' ? 'turun berat badan' : profile.goal === 'gain' ? 'naik massa otot' : 'jaga berat badan'
       }.
