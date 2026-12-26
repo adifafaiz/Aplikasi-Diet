@@ -40,8 +40,8 @@ export function showBrowserNotification(title: string, body: string): void {
   try {
     new Notification(title, {
       body,
-      icon: '/icon.svg',
-      badge: '/icon.svg',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
     });
   } catch {
     // Fallback handled by in-app alarm modal

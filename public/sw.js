@@ -1,13 +1,13 @@
-const CACHE_NAME = 'iron-healty-v2';
+const CACHE_NAME = 'iron-healty-v3';
 const PRECACHE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon.svg',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-maskable-512.png',
-  '/apple-touch-icon.png',
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -29,14 +29,18 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first fetch handler (keeps dev & updates fresh, satisfies Chrome PWA installability)
+// Network-first fetch handler (works cleanly on GitHub Pages subpath & localhost)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Don't cache Vite HMR / dev module endpoints
-  if (url.pathname.startsWith('/@') || url.pathname.startsWith('/src/') || url.pathname.startsWith('/node_modules/')) {
+  // Skip Vite dev HMR endpoints
+  if (
+    url.pathname.includes('/@vite') ||
+    url.pathname.includes('/@react-refresh') ||
+    url.pathname.includes('/node_modules/')
+  ) {
     return;
   }
 
@@ -56,7 +60,7 @@ self.addEventListener('fetch', (event) => {
         caches.match(event.request).then((cached) => {
           if (cached) return cached;
           if (event.request.mode === 'navigate') {
-            return caches.match('/index.html');
+            return caches.match('./index.html');
           }
           return Response.error();
         })

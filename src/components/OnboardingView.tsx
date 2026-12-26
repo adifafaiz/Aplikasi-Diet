@@ -91,7 +91,7 @@ export function OnboardingView({ initialProfile, onComplete }: OnboardingViewPro
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#D61F26] to-[#7F1016] border border-[#F0B429]/60 flex items-center justify-center shadow-md overflow-hidden">
-                <img src="/icon.svg" alt="Iron Healty" className="w-9 h-9" />
+                <img src="./icon.svg" alt="Iron Healty" className="w-9 h-9" />
               </span>
               <div>
                 <p className="text-sm font-extrabold text-[#F0B429] tracking-wide leading-tight">Iron Healty</p>

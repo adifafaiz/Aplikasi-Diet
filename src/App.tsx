@@ -319,7 +319,7 @@ export default function App() {
           <div className="mb-3 rounded-2xl bg-gradient-to-r from-[#341619] to-[#261A1C] border border-[#F0B429]/50 p-3 flex items-center justify-between gap-2.5 shadow-sm">
             <div className="flex items-center gap-2.5 min-w-0">
               <img
-                src="/icon-192.png"
+                src="./icon-192.png"
                 alt="Iron Healty"
                 className="w-9 h-9 rounded-xl shrink-0 border border-[#F0B429]/40"
               />
