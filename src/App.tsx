@@ -3,6 +3,7 @@ import {
   BellRing,
   CalendarClock,
   Camera,
+  Download,
   Home,
   Sparkles,
   UtensilsCrossed,
@@ -33,6 +34,11 @@ import { createId, getCurrentTime, getTodayKey } from './utils/date';
 import { analyzeDailyNutrition } from './utils/nutrition';
 import { loadState, saveState } from './utils/storage';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [activeTab, setActiveTab] = useState<TabId>('home');
@@ -43,10 +49,57 @@ export default function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [activeAlarmBanner, setActiveAlarmBanner] = useState<AlarmItem | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+  const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
 
   useEffect(() => {
     saveState(state);
   }, [state]);
+
+  // Listen for Chrome PWA installability & handle app shortcuts
+  useEffect(() => {
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsInstalled(standalone);
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setInstallPrompt(null);
+      setIsInstalled(true);
+      flashToast('Iron Healty berhasil dipasang!');
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get('action');
+    if (action === 'scan') {
+      setScanOpen(true);
+    } else if (action === 'schedule') {
+      setActiveTab('schedule');
+    }
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
+  async function handleInstallApp() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      setInstallPrompt(null);
+      flashToast('Iron Healty sedang dipasang...');
+    }
+  }
 
   function flashToast(msg: string) {
     setToast(msg);
@@ -262,6 +315,42 @@ export default function App() {
     <div className="app-shell">
       {/* Main Scrollable Content */}
       <main className="flex-1 overflow-y-auto px-4 pt-2 pb-28 no-scrollbar">
+        {installPrompt && !isInstalled && !installBannerDismissed && activeTab === 'home' && (
+          <div className="mb-3 rounded-2xl bg-gradient-to-r from-[#341619] to-[#261A1C] border border-[#F0B429]/50 p-3 flex items-center justify-between gap-2.5 shadow-sm">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/icon-192.png"
+                alt="Iron Healty"
+                className="w-9 h-9 rounded-xl shrink-0 border border-[#F0B429]/40"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-[#F0B429] truncate">
+                  Install Iron Healty
+                </p>
+                <p className="text-[10px] text-[#C0ABAE] truncate">
+                  Pasang di HP/Chrome agar akses lebih cepat
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleInstallApp()}
+                className="rounded-xl bg-[#F0B429] text-[#1A0D0E] px-3 py-1.5 text-[11px] font-extrabold flex items-center gap-1 active:scale-95 transition"
+              >
+                <Download className="w-3.5 h-3.5" /> Install
+              </button>
+              <button
+                type="button"
+                onClick={() => setInstallBannerDismissed(true)}
+                aria-label="Tutup banner install"
+                className="w-7 h-7 rounded-lg bg-white/10 text-[#C0ABAE] flex items-center justify-center"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
         {activeTab === 'home' && (
           <HomeView
             todayKey={todayKey}
@@ -419,6 +508,9 @@ export default function App() {
       {profileOpen && (
         <ProfileModal
           profile={state.profile}
+          canInstall={Boolean(installPrompt)}
+          isInstalled={isInstalled}
+          onInstallApp={() => void handleInstallApp()}
           onSave={handleSaveProfile}
           onResetDemo={handleResetDemo}
           onRestartOnboarding={handleRestartOnboarding}

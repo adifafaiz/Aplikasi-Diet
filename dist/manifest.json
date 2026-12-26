@@ -1,19 +1,52 @@
 {
+  "id": "/",
   "name": "Iron Healty — Diet & Kesehatan Pintar",
   "short_name": "Iron Healty",
-  "description": "Catat makanan, scan kalori lewat kamera, atur jadwal olahraga, alarm kesehatan, dan analisis gizi AI dengan tema Iron Man.",
+  "description": "Aplikasi diet sehat bergaya Iron Man: catat makanan, scan kalori lewat kamera, jadwal olahraga, alarm kesehatan, dan analisis gizi AI.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#120C0D",
   "theme_color": "#C81D25",
   "lang": "id",
+  "categories": ["health", "fitness", "food", "lifestyle"],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan Makanan",
+      "short_name": "Scan",
+      "description": "Buka kamera scan kalori makanan",
+      "url": "/?action=scan",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Jadwal & Alarm",
+      "short_name": "Jadwal",
+      "description": "Cek jadwal olahraga dan alarm kesehatan",
+      "url": "/?action=schedule",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { KeyRound, RotateCcw, Smartphone, X } from 'lucide-react';
+import { Download, KeyRound, RotateCcw, Smartphone, X } from 'lucide-react';
 import { ActivityLevel, DietGoal, Gender, UserProfile } from '../types';
 import { calculateTargets } from '../utils/nutrition';
 
 interface ProfileModalProps {
   profile: UserProfile;
+  canInstall: boolean;
+  isInstalled: boolean;
+  onInstallApp: () => void;
   onSave: (profile: UserProfile) => void;
   onResetDemo: () => void;
   onRestartOnboarding: () => void;
@@ -13,6 +16,9 @@ interface ProfileModalProps {
 
 export function ProfileModal({
   profile,
+  canInstall,
+  isInstalled,
+  onInstallApp,
   onSave,
   onResetDemo,
   onRestartOnboarding,
@@ -192,13 +198,31 @@ export function ProfileModal({
             />
           </section>
 
-          {/* PWA Hint */}
-          <section className="rounded-3xl bg-[#341619] border border-[#5E3B1E] p-4 text-xs text-[#F5D68E] flex gap-2.5">
-            <Smartphone className="w-5 h-5 shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
-              <strong>Pasang di Layar Utama HP:</strong> Buka lewat Chrome (Android) → menu ⋮ →{' '}
-              <em>Tambahkan ke layar utama</em>, atau Safari (iPhone) → Bagikan → <em>Add to Home Screen</em>.
-            </p>
+          {/* PWA Install Card */}
+          <section className="rounded-3xl bg-[#341619] border border-[#5E3B1E] p-4 text-xs text-[#F5D68E] space-y-2.5">
+            <div className="flex gap-2.5">
+              <Smartphone className="w-5 h-5 shrink-0 mt-0.5 text-[#22D3EE]" />
+              <p className="leading-relaxed">
+                {isInstalled ? (
+                  <>
+                    <strong>Iron Healty sudah terpasang</strong> di perangkat ini. Buka langsung dari layar utama seperti aplikasi native!
+                  </>
+                ) : (
+                  <>
+                    <strong>Pasang Iron Healty di HP / Chrome:</strong> Klik tombol di bawah, atau buka menu <strong>⋮</strong> di Chrome → <em>Install Iron Healty</em> / <em>Tambahkan ke layar utama</em>. (Safari iPhone: Bagikan → <em>Add to Home Screen</em>.)
+                  </>
+                )}
+              </p>
+            </div>
+            {canInstall && !isInstalled && (
+              <button
+                type="button"
+                onClick={onInstallApp}
+                className="w-full rounded-2xl bg-[#F0B429] text-[#1A0D0E] py-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition"
+              >
+                <Download className="w-4 h-4" /> Install Iron Healty Sekarang
+              </button>
+            )}
           </section>
 
           <button
