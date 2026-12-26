@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { AIView } from './components/AIView';
 import { HomeView } from './components/HomeView';
+import { InstallModal } from './components/InstallModal';
 import { MealsView } from './components/MealsView';
 import { OnboardingView } from './components/OnboardingView';
 import { ProfileModal } from './components/ProfileModal';
@@ -52,6 +53,7 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
 
   useEffect(() => {
     saveState(state);
@@ -92,7 +94,10 @@ export default function App() {
   }, []);
 
   async function handleInstallApp() {
-    if (!installPrompt) return;
+    if (!installPrompt) {
+      setInstallModalOpen(true);
+      return;
+    }
     await installPrompt.prompt();
     const choice = await installPrompt.userChoice;
     if (choice.outcome === 'accepted') {
@@ -365,6 +370,8 @@ export default function App() {
             onOpenScan={() => openScan()}
             onOpenProfile={() => setProfileOpen(true)}
             onToggleWorkout={handleToggleWorkout}
+            isInstalled={isInstalled}
+            onOpenInstall={() => void handleInstallApp()}
           />
         )}
 
@@ -510,11 +517,24 @@ export default function App() {
           profile={state.profile}
           canInstall={Boolean(installPrompt)}
           isInstalled={isInstalled}
-          onInstallApp={() => void handleInstallApp()}
+          onInstallApp={() => {
+            setProfileOpen(false);
+            void handleInstallApp();
+          }}
           onSave={handleSaveProfile}
           onResetDemo={handleResetDemo}
           onRestartOnboarding={handleRestartOnboarding}
           onClose={() => setProfileOpen(false)}
+        />
+      )}
+
+      {/* Download / Install App Modal */}
+      {installModalOpen && (
+        <InstallModal
+          canInstall={Boolean(installPrompt)}
+          isInstalled={isInstalled}
+          onInstallApp={() => void handleInstallApp()}
+          onClose={() => setInstallModalOpen(false)}
         />
       )}
     </div>

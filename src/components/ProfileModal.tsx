@@ -214,13 +214,16 @@ export function ProfileModal({
                 )}
               </p>
             </div>
-            {canInstall && !isInstalled && (
+            {!isInstalled && (
               <button
                 type="button"
-                onClick={onInstallApp}
+                onClick={() => {
+                  onInstallApp();
+                }}
                 className="w-full rounded-2xl bg-[#F0B429] text-[#1A0D0E] py-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition"
               >
-                <Download className="w-4 h-4" /> Install Iron Healty Sekarang
+                <Download className="w-4 h-4" />
+                {canInstall ? 'Download & Install Iron Healty' : 'Download Aplikasi (Panduan Install)'}
               </button>
             )}
           </section>
